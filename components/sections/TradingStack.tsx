@@ -103,7 +103,7 @@ const tools = [
 ];
 
 const navBtn =
-  "grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-[rgba(var(--foreground-rgb),0.06)]";
+  "grid h-11 w-11 md:h-9 md:w-9 place-items-center rounded-full transition-colors hover:bg-[rgba(var(--foreground-rgb),0.06)]";
 
 /* ══════════════════════════════════════════════════════════════════ */
 export default function TradingStack() {
@@ -116,10 +116,10 @@ export default function TradingStack() {
   return (
     <section
       id="tools"
-      className="py-20 md:py-28"
+      className="py-12 md:py-28"
       style={{ background: "var(--background)" }}
     >
-      <div className="max-w-4xl mx-auto px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto px-4 md:px-6 lg:px-8">
 
         {/* Section header */}
         <motion.div
@@ -127,7 +127,7 @@ export default function TradingStack() {
           initial="hidden"
           whileInView="visible"
           viewport={vp}
-          className="mb-10"
+          className="mb-6 md:mb-10"
         >
           <motion.p variants={fadeUp} className="section-label">
             Partner Tools
@@ -148,7 +148,7 @@ export default function TradingStack() {
 
         {/* Carousel stage: full screen width, fixed height so nothing shifts while it loads */}
         <div
-          className="relative left-1/2 w-screen -translate-x-1/2 h-[420px] md:h-[520px] overflow-hidden"
+          className="relative left-1/2 w-screen -translate-x-1/2 h-[380px] md:h-[520px] overflow-hidden"
           style={{
             maskImage: EDGE_MASK,
             WebkitMaskImage: EDGE_MASK,
@@ -156,6 +156,7 @@ export default function TradingStack() {
             WebkitMaskComposite: "source-in",
           }}
         >
+          <div className="relative h-full w-[150%] -ml-[25%] md:w-full md:ml-0">
           <WarpCarousel
             cards={cards}
             index={index}
@@ -171,10 +172,11 @@ export default function TradingStack() {
             ariaLabel="My trading stack"
             style={{ width: "100%", height: "100%", minHeight: 0, aspectRatio: "auto" }}
           />
+          </div>
         </div>
 
         {/* Front card details + link */}
-        <div className="mt-8 flex flex-col items-center text-center">
+        <div className="mt-4 md:mt-8 flex flex-col items-center text-center">
           <div className="min-h-[11rem] sm:min-h-[9rem] w-full max-w-xl">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -195,7 +197,7 @@ export default function TradingStack() {
                   href={tool.link}
                   target="_blank"
                   rel="noopener noreferrer sponsored"
-                  className="inline-flex items-center gap-2 rounded-full font-semibold transition-opacity hover:opacity-90"
+                  className="inline-flex w-full md:w-auto min-h-[52px] md:min-h-0 justify-center items-center gap-2 rounded-full font-semibold transition-opacity hover:opacity-90"
                   style={{
                     background: "var(--foreground)",
                     color: "var(--background)",
@@ -211,7 +213,7 @@ export default function TradingStack() {
           </div>
 
           {/* Prev / counter / next */}
-          <div className="mt-6 flex items-center gap-4" style={{ color: "var(--muted-foreground)" }}>
+          <div className="mt-4 md:mt-6 flex items-center gap-4" style={{ color: "var(--muted-foreground)" }}>
             <button
               type="button"
               aria-label="Previous tool"

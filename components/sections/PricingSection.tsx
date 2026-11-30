@@ -46,7 +46,7 @@ function ScarcityBadge() {
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={vp}
       transition={{ duration: 0.45, ease: EASE }}
-      className="flex justify-center mb-10"
+      className="flex justify-center mb-6 md:mb-10"
     >
       <motion.span
         animate={{ scale: [1, 1.025, 1] }}
@@ -83,10 +83,9 @@ function ScarcityBadge() {
           strokeWidth={2.5}
         />
         <span
-          className="relative z-10 text-[13px] md:text-[14px] font-semibold uppercase"
+          className="relative z-10 whitespace-nowrap text-[clamp(11px,3.3vw,13px)] md:text-[14px] tracking-[0.04em] md:tracking-[0.14em] font-semibold uppercase"
           style={{
             fontFamily: '"SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace',
-            letterSpacing: "0.14em",
             color: "#f5c842",
           }}
         >
@@ -121,7 +120,7 @@ function ShimmerButton({ href, children }: { href: string; children: React.React
         }}
         whileTap={{ scale: 0.98 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
-        className="relative w-full overflow-hidden font-semibold"
+        className="relative w-full overflow-hidden font-semibold m-btn"
         style={{
           background: "var(--foreground)",
           color: "var(--background)",
@@ -192,10 +191,11 @@ const rowVariant = {
 /* ══════════════════════════════════════════════════ */
 export default function PricingSection() {
   const [beam, setBeam] = useState(false);
+  const [showAllFeatures, setShowAllFeatures] = useState(false);
   return (
     <section
       id="mentorship"
-      className="py-20 md:py-28 relative overflow-hidden"
+      className="py-12 md:py-28 relative overflow-hidden"
       style={{ background: "var(--background)" }}
     >
       {/* Radial center lift */}
@@ -207,7 +207,7 @@ export default function PricingSection() {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
 
         {/* Section label */}
         <motion.p
@@ -229,7 +229,7 @@ export default function PricingSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={vp}
           transition={{ duration: 0.6, delay: 0.08, ease: EASE }}
-          className="text-center mb-12"
+          className="text-center mb-8 md:mb-12"
           style={{
             fontSize: "clamp(1.6rem, 3vw, 2.4rem)",
             fontWeight: 700,
@@ -258,7 +258,7 @@ export default function PricingSection() {
             }}
             onHoverStart={() => setBeam(true)}
             onHoverEnd={() => setBeam(false)}
-            className="relative overflow-hidden"
+            className="relative overflow-hidden m-card"
             style={{
               width: "100%",
               maxWidth: "42rem",
@@ -334,10 +334,10 @@ export default function PricingSection() {
 
               {/* Features list */}
               <motion.ul variants={rowVariant} className="flex flex-col gap-3 mb-8">
-                {features.map(item => (
+                {features.map((item, i) => (
                   <li
                     key={item}
-                    className="flex items-start gap-3"
+                    className={`flex items-start gap-3 ${i >= 4 && !showAllFeatures ? "hidden md:flex" : ""}`}
                     style={{ fontSize: "0.9375rem", color: "rgba(var(--foreground-rgb),0.72)" }}
                   >
                     <Check />
@@ -345,6 +345,16 @@ export default function PricingSection() {
                   </li>
                 ))}
               </motion.ul>
+              {!showAllFeatures && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllFeatures(true)}
+                  className="md:hidden -mt-5 mb-6 self-start underline underline-offset-4"
+                  style={{ fontSize: "0.875rem", color: "var(--muted-foreground)" }}
+                >
+                  Show all {features.length} included
+                </button>
+              )}
 
               {/* CTA */}
               <motion.div variants={rowVariant}>

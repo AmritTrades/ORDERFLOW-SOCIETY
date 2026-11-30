@@ -8,8 +8,8 @@ const navLinks = [
 export default function Footer() {
   return (
     <footer style={{ background: "var(--background)" }}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 items-start">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-10 md:py-14">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-7 md:gap-6 items-start">
 
           {/* Col 1 — logo + tagline */}
           <div>
@@ -83,17 +83,17 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div
-          className="mt-12 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+          className="mt-8 md:mt-12 pt-6 md:pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
           style={{ borderTop: "1px solid var(--border)" }}
         >
           <p style={{ fontSize: "0.72rem", color: "var(--muted-foreground)" }}>
             © 2026 Orderflow Society. All rights reserved.
           </p>
-          <p style={{ fontSize: "0.68rem", color: "rgba(var(--foreground-rgb),0.35)", maxWidth: "32rem", lineHeight: 1.6 }}>
+          <p className="m-small" style={{ fontSize: "0.68rem", color: "rgba(var(--foreground-rgb),0.35)", maxWidth: "32rem", lineHeight: 1.6 }}>
             Trading futures involves substantial risk of loss. Past performance is not indicative of future results.
           </p>
         </div>
-        <p style={{ fontSize: "0.68rem", color: "rgba(var(--foreground-rgb),0.35)", lineHeight: 1.6, marginTop: "1rem" }}>
+        <p className="m-small" style={{ fontSize: "0.68rem", color: "rgba(var(--foreground-rgb),0.35)", lineHeight: 1.6, marginTop: "1rem" }}>
           All payments are refundable within 24 hours of purchase only. No refunds are given after 24 hours, for any reason.
         </p>
 

@@ -5,12 +5,13 @@ export default function FAQ() {
   return (
     <section
       id="faq"
-      className="py-20 md:py-28"
+      className="py-12 md:py-28"
       style={{ background: "var(--background)" }}
     >
-      <div className="max-w-3xl mx-auto px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto px-4 md:px-6 lg:px-8">
         <p className="section-label">FAQ</p>
         <h2
+          className="m-h2"
           style={{
             fontSize: "clamp(2rem, 4vw, 3rem)",
             fontWeight: 700,
@@ -26,8 +27,8 @@ export default function FAQ() {
           {faqs.map((f) => (
             <details
               key={f.q}
-              className="faq-item group"
-              style={{ borderTop: "1px solid var(--border)", padding: "1.25rem 0" }}
+              className="faq-item group py-4 md:py-5"
+              style={{ borderTop: "1px solid var(--border)" }}
             >
               <summary
                 className="flex cursor-pointer list-none items-center justify-between gap-6"
@@ -42,7 +43,7 @@ export default function FAQ() {
                   +
                 </span>
               </summary>
-              <p style={{ marginTop: "0.85rem", fontSize: "0.9375rem", lineHeight: 1.7, color: "var(--muted-foreground)" }}>
+              <p className="m-body" style={{ marginTop: "0.85rem", fontSize: "0.9375rem", lineHeight: 1.7, color: "var(--muted-foreground)" }}>
                 {f.a}
               </p>
             </details>

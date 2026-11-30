@@ -199,14 +199,14 @@ function HeroGeometric({
       />
 
       {/* ══ HERO CONTENT ══ */}
-      <div className="relative w-full max-w-7xl mx-auto px-6 lg:px-12 pt-28 pb-36" style={{ zIndex: 10 }}>
+      <div className="relative w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-12 pt-24 pb-16 md:pt-28 md:pb-36" style={{ zIndex: 10 }}>
 
         {/* Badge */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.06, ease: EASE }}
-          className="flex items-center gap-2.5 mb-10"
+          className="flex items-center gap-2.5 mb-6 md:mb-10"
         >
           <motion.span
             animate={{ opacity: [0.38, 1, 0.38], boxShadow: ["0 0 4px #22c55e", "0 0 10px #22c55e", "0 0 4px #22c55e"] }}
@@ -223,6 +223,7 @@ function HeroGeometric({
         <motion.div className="text-left" style={{ y: headingY, opacity: headingOp }}>
           <motion.div style={{ skewY, willChange: "transform", transformOrigin: "left center" }}>
             <h1
+              className="m-h1"
               style={{
                 fontSize: "clamp(3.1rem, 8vw, 8.5rem)",
                 fontWeight: 800,
@@ -296,7 +297,7 @@ function HeroGeometric({
           initial={{ scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.56, ease: EASE }}
-          className="w-20 h-px mb-8 origin-left"
+          className="w-20 h-px mb-6 md:mb-8 origin-left"
           style={{ background: "rgba(var(--foreground-rgb),0.11)" }}
         />
 
@@ -305,7 +306,8 @@ function HeroGeometric({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.66, ease: EASE }}
-          style={{ fontSize: "1.05rem", color: "rgba(var(--foreground-rgb),0.46)", lineHeight: 1.8, maxWidth: "30rem", marginBottom: "2.75rem", letterSpacing: "-0.01em" }}
+          className="m-sub mb-7 md:mb-[2.75rem]"
+          style={{ fontSize: "1.05rem", color: "rgba(var(--foreground-rgb),0.46)", lineHeight: 1.8, maxWidth: "30rem", letterSpacing: "-0.01em" }}
         >
           {subtitle}
         </motion.p>
@@ -333,10 +335,10 @@ function HeroGeometric({
 
             <div className="relative z-10 flex flex-col gap-3.5">
               {/* Row A — Primary (mentorship) + secondary (free Discord) */}
-              <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 md:gap-4">
 
                 {/* Button 1 — Mentorship (scrolls to #mentorship) */}
-                <ShinyButton className="h-14 min-w-[240px] px-8 text-sm" href="#mentorship" variant="emerald">
+                <ShinyButton className="h-[52px] w-full md:h-14 md:w-auto min-w-[240px] px-8 text-sm" href="#mentorship" variant="emerald">
                   <span>Apply for 1-on-1 Mentorship</span>
                   <span className="text-base">→</span>
                 </ShinyButton>
@@ -346,7 +348,7 @@ function HeroGeometric({
                   href="https://discord.gg/bZ2hVCrCMw"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-14 min-w-[240px] items-center justify-center gap-2 rounded-full px-8 text-sm font-bold uppercase tracking-[0.05em] transition-colors hover:bg-white/5"
+                  className="inline-flex h-[52px] w-full md:h-14 md:w-auto min-w-[240px] items-center justify-center gap-2 rounded-full px-8 text-sm font-bold uppercase tracking-[0.05em] transition-colors hover:bg-white/5"
                   style={{
                     border: "1px solid rgba(var(--foreground-rgb),0.22)",
                     color: "var(--foreground)",
@@ -365,7 +367,7 @@ function HeroGeometric({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 1.12, ease: EASE }}
-          className="flex items-center gap-3 mt-12"
+          className="flex items-center gap-3 mt-8 md:mt-12"
         >
           <div className="flex -space-x-1.5">
             {AVATARS.map(({ char, bg, fg }, idx) => (

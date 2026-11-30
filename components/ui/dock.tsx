@@ -11,8 +11,8 @@ import {
 
 export function FloatingDock() {
   return (
-    <div className="fixed top-6 inset-x-0 z-50 flex items-center justify-center px-4 pointer-events-none">
-      <div className="pointer-events-auto flex items-center gap-2 sm:gap-4 scale-[0.82] sm:scale-100">
+    <div className="fixed top-3 md:top-6 inset-x-0 z-50 flex items-center justify-center px-4 pointer-events-none">
+      <div className="pointer-events-auto flex items-center gap-2 sm:gap-4 scale-[0.78] md:scale-100">
         <div className="flex items-center gap-1.5 sm:gap-3 rounded-full bg-neutral-900/80 px-2.5 sm:px-4 py-2 sm:py-2.5 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl">
 
           {/* Logo / Brand Indicator */}

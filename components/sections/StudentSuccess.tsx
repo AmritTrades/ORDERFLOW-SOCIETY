@@ -116,7 +116,7 @@ function initials(name: string) {
 }
 
 /* ─── Marquee card ────────────────────────────────────────────── */
-function ReviewCard({ review, tk }: { review: Review; tk: Tokens }) {
+function ReviewCard({ review, tk, fluid = false }: { review: Review; tk: Tokens; fluid?: boolean }) {
   const [hovered, setHovered] = useState(false);
 
   return (
@@ -127,7 +127,8 @@ function ReviewCard({ review, tk }: { review: Review; tk: Tokens }) {
       transition={{ type: "spring", stiffness: 380, damping: 28 }}
       style={{
         flexShrink:           0,
-        width:                "clamp(240px, 28vw, 340px)",
+        width:                fluid ? "100%" : "clamp(240px, 28vw, 340px)",
+        height:               fluid ? "100%" : undefined,
         background:           tk.cardBg,
         border:               `1px solid ${tk.cardBorder(hovered ? 0.55 : 0.18)}`,
         borderRadius:         "14px",
@@ -211,7 +212,7 @@ function ReviewCard({ review, tk }: { review: Review; tk: Tokens }) {
       </div>
 
       {/* Body */}
-      <p style={{
+      <p className="m-body" style={{
         fontFamily: SANS,
         fontSize:   "0.84rem",
         color:      tk.textBody,
@@ -279,12 +280,13 @@ function MarqueeTrack({
 
 export default function StudentSuccess() {
   const isDark = useIsDark();
+  const [featOpen, setFeatOpen] = useState(false);
   const tk     = buildTokens(isDark);
 
   return (
     <section
       id="student-success"
-      className="py-20 md:py-28 relative overflow-hidden"
+      className="py-12 md:py-28 relative overflow-hidden"
       style={{ background: "var(--background)" }}
     >
       {/* Dot grid */}
@@ -315,7 +317,7 @@ export default function StudentSuccess() {
       )}
 
       {/* ── Header + Featured ── */}
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
 
         {/* Section header */}
         <motion.div
@@ -323,13 +325,14 @@ export default function StudentSuccess() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.65, ease: EASE }}
-          className="mb-14"
+          className="mb-8 md:mb-14"
         >
           <p className="section-label">
             Student Success
           </p>
 
           <div
+            className="m-h2"
             style={{
               fontSize:      "clamp(2.4rem, 5vw, 4rem)",
               fontWeight:    800,
@@ -365,7 +368,7 @@ export default function StudentSuccess() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.7, ease: EASE }}
-          className="mb-14"
+          className="mb-6 md:mb-14 m-card"
           style={{
             background:           tk.featBg,
             border:               `1px solid ${GOLD}0.25)`,
@@ -402,7 +405,9 @@ export default function StudentSuccess() {
 
           <Quote size={24} style={{ color: `${GOLD}0.4)`, marginBottom: "1rem" }} strokeWidth={1.5} />
 
-          <p style={{
+          <p
+            className={`m-body ${featOpen ? "" : "m-clamp"}`}
+            style={{
             fontFamily:   SANS,
             fontSize:     "clamp(0.975rem, 1.4vw, 1.1rem)",
             color:        tk.featText,
@@ -413,6 +418,14 @@ export default function StudentSuccess() {
           }}>
             {FEATURED.text}
           </p>
+          <button
+            type="button"
+            onClick={() => setFeatOpen((o) => !o)}
+            className="md:hidden -mt-3 mb-5 underline underline-offset-4"
+            style={{ fontSize: "0.875rem", color: `${GOLD}0.8)` }}
+          >
+            {featOpen ? "Show less" : "Read full review"}
+          </button>
 
           {/* Footer row */}
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
@@ -464,8 +477,20 @@ export default function StudentSuccess() {
         </motion.div>
       </div>
 
-      {/* ── Infinite wheel — full bleed ── */}
-      <div className="relative">
+      {/* ── Phones: one swipe row (scroll-snap) instead of two auto-scrolling rows ── */}
+      <div
+        className="md:hidden relative z-10 flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-4 pb-1"
+        style={{ scrollPaddingLeft: 16 }}
+      >
+        {[...ROW_1, ...ROW_2].map((r) => (
+          <div key={r.name} className="snap-start shrink-0 w-[82vw] max-w-[320px]">
+            <ReviewCard review={r} tk={tk} fluid />
+          </div>
+        ))}
+      </div>
+
+      {/* ── Infinite wheel — full bleed (tablet and desktop) ── */}
+      <div className="relative hidden md:block">
         <div className="flex flex-col gap-5">
           <MarqueeTrack reviews={ROW_1} direction="left"  speed={55} tk={tk} />
           <MarqueeTrack reviews={ROW_2} direction="right" speed={46} tk={tk} />
@@ -489,12 +514,13 @@ export default function StudentSuccess() {
       </div>
 
       {/* ── Hint ── */}
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 mt-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 mt-5 md:mt-8 relative z-10">
         <p
           className="label-mono text-center"
           style={{ color: tk.hint, letterSpacing: "0.14em" }}
         >
-          hover to pause · all reviews are real
+          <span className="md:hidden">swipe for more · all reviews are real</span>
+          <span className="hidden md:inline">hover to pause · all reviews are real</span>
         </p>
       </div>
     </section>

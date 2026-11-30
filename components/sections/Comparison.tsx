@@ -70,10 +70,12 @@ const iconPop = {
 export default function Comparison() {
   const [beamL, setBeamL] = useState(false);
   const [beamR, setBeamR] = useState(false);
+  const [allFor, setAllFor] = useState(false);
+  const [allNot, setAllNot] = useState(false);
   return (
     <section
       id="filter"
-      className="py-20 md:py-28 relative overflow-hidden"
+      className="py-12 md:py-28 relative overflow-hidden"
       style={{ background: "var(--background)" }}
     >
       {/* Responsive grid opacity via style tag */}
@@ -104,7 +106,7 @@ export default function Comparison() {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
 
         {/* ── Header ── */}
         <motion.div
@@ -112,10 +114,11 @@ export default function Comparison() {
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
-          className="mb-10 md:mb-16"
+          className="mb-6 md:mb-16"
         >
           <p className="section-label">Is this right for you?</p>
           <h2
+            className="m-h2"
             style={{
               fontSize: "clamp(2rem, 5vw, 4rem)",
               fontWeight: 700,
@@ -142,7 +145,7 @@ export default function Comparison() {
 
         {/* ── Bento comparison grid ── */}
         {/* gap-10 on mobile keeps stacked cards separated; gap-6 on desktop is side-by-side */}
-        <div className="grid md:grid-cols-2 gap-10 md:gap-6">
+        <div className="grid md:grid-cols-2 gap-5 md:gap-6">
 
           {/* ── LEFT: FOR YOU — green glow ── */}
           <motion.div
@@ -233,7 +236,7 @@ export default function Comparison() {
                     initial="hidden"
                     whileInView="visible"
                     viewport={viewport}
-                    className="flex items-start gap-3 py-3 md:py-3.5"
+                    className={`items-start gap-3 py-3 md:py-3.5 ${i >= 3 && !allFor ? "hidden md:flex" : "flex"}`}
                     style={{
                       borderTop:
                         i === 0
@@ -257,6 +260,7 @@ export default function Comparison() {
                       />
                     </motion.span>
                     <span
+                      className="m-body"
                       style={{
                         fontSize: "0.875rem",
                         color: "rgba(var(--foreground-rgb),0.72)",
@@ -268,6 +272,16 @@ export default function Comparison() {
                   </motion.li>
                 ))}
               </ul>
+              {!allFor && (
+                <button
+                  type="button"
+                  onClick={() => setAllFor(true)}
+                  className="md:hidden mt-2 underline underline-offset-4"
+                  style={{ fontSize: "0.875rem", color: "var(--muted-foreground)" }}
+                >
+                  Show all {forYou.length}
+                </button>
+              )}
             </div>
           </motion.div>
 
@@ -360,7 +374,7 @@ export default function Comparison() {
                     initial="hidden"
                     whileInView="visible"
                     viewport={viewport}
-                    className="flex items-start gap-3 py-3 md:py-3.5"
+                    className={`items-start gap-3 py-3 md:py-3.5 ${i >= 3 && !allNot ? "hidden md:flex" : "flex"}`}
                     style={{
                       borderTop:
                         i === 0
@@ -384,6 +398,7 @@ export default function Comparison() {
                       />
                     </motion.span>
                     <span
+                      className="m-body"
                       style={{
                         fontSize: "0.875rem",
                         color: "rgba(var(--foreground-rgb),0.42)",
@@ -395,6 +410,16 @@ export default function Comparison() {
                   </motion.li>
                 ))}
               </ul>
+              {!allNot && (
+                <button
+                  type="button"
+                  onClick={() => setAllNot(true)}
+                  className="md:hidden mt-2 underline underline-offset-4"
+                  style={{ fontSize: "0.875rem", color: "var(--muted-foreground)" }}
+                >
+                  Show all {notForYou.length}
+                </button>
+              )}
             </div>
           </motion.div>
 
