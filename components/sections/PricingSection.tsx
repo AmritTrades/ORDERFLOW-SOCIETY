@@ -83,7 +83,7 @@ function ScarcityBadge() {
           strokeWidth={2.5}
         />
         <span
-          className="relative z-10 whitespace-nowrap text-[clamp(11px,3.3vw,13px)] md:text-[14px] tracking-[0.04em] md:tracking-[0.14em] font-semibold uppercase"
+          className="relative z-10 whitespace-nowrap text-[12px] md:text-[14px] tracking-[0.04em] md:tracking-[0.14em] font-semibold uppercase"
           style={{
             fontFamily: '"SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace',
             color: "#f5c842",
@@ -157,10 +157,10 @@ const INSTAGRAM_DM_URL = "https://ig.me/m/amrittrades";
 const DISCORD_URL      = "https://discord.gg/bZ2hVCrCMw";
 
 const points = [
-  { icon: Video,          text: "10 private sessions (60–90 min)" },
-  { icon: LineChart,      text: "Daily trade reviews" },
-  { icon: MessageCircle,  text: "Private chat with me" },
-  { icon: LayoutTemplate, text: "My ATAS templates & trade archive" },
+  { icon: Video,          title: "10 live 1-on-1 sessions", sub: "Footprint, DOM & heatmap, on your charts" },
+  { icon: LineChart,      title: "Daily trade reviews",     sub: "I go through your trades every day" },
+  { icon: MessageCircle,  title: "Direct chat with me",     sub: "Ask anything between sessions" },
+  { icon: LayoutTemplate, title: "My full ATAS setup",      sub: "Templates, workspace & trade archive" },
 ];
 
 /* Card stagger variants */
@@ -240,7 +240,7 @@ export default function PricingSection() {
             }}
             onHoverStart={() => setBeam(true)}
             onHoverEnd={() => setBeam(false)}
-            className="relative overflow-hidden m-card24"
+            className="relative overflow-hidden m-card"
             style={{
               width: "100%",
               maxWidth: "35rem",
@@ -288,9 +288,9 @@ export default function PricingSection() {
                   >
                     $999
                   </span>
-                  <span className="m-t20" style={{ fontSize: "1.0625rem", color: muted }}>· 10 sessions</span>
+                  <span className="m-t17" style={{ fontSize: "1.0625rem", color: muted }}>· 10 sessions</span>
                 </p>
-                <p className="m-t16" style={{ fontSize: "0.875rem", color: muted, marginTop: "0.5rem" }}>
+                <p className="m-t14" style={{ fontSize: "0.875rem", color: muted, marginTop: "0.5rem" }}>
                   or $500 now, $500 after session 4
                 </p>
               </motion.div>
@@ -304,20 +304,25 @@ export default function PricingSection() {
 
               {/* What you get: list on phones, 2 x 2 on desktop */}
               <motion.ul variants={rowVariant} className="grid grid-cols-1 md:grid-cols-2 gap-[14px] md:gap-x-5 md:gap-y-4">
-                {points.map(({ icon: Icon, text }) => (
-                  <li key={text} className="flex items-center gap-3">
+                {points.map(({ icon: Icon, title, sub }) => (
+                  <li key={title} className="flex items-start gap-3">
                     <span
                       aria-hidden
-                      className="grid h-11 w-11 md:h-8 md:w-8 flex-shrink-0 place-items-center rounded-lg"
+                      className="grid h-[38px] w-[38px] md:h-8 md:w-8 flex-shrink-0 place-items-center rounded-lg"
                       style={{
                         background: "rgba(var(--foreground-rgb),0.05)",
                         border: "1px solid var(--border-bright)",
                       }}
                     >
-                      <Icon className="h-[22px] w-[22px] md:h-4 md:w-4" strokeWidth={1.75} style={{ color: "rgba(var(--foreground-rgb),0.8)" }} />
+                      <Icon className="h-[18px] w-[18px] md:h-4 md:w-4" strokeWidth={1.75} style={{ color: "rgba(var(--foreground-rgb),0.8)" }} />
                     </span>
-                    <span className="m-t17" style={{ fontSize: "0.9375rem", lineHeight: 1.35, color: "rgba(var(--foreground-rgb),0.82)" }}>
-                      {text}
+                    <span className="flex flex-col">
+                      <span className="m-t16" style={{ fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, color: "var(--foreground)" }}>
+                        {title}
+                      </span>
+                      <span className="m-t13" style={{ fontSize: "0.8125rem", lineHeight: 1.4, color: "#9a9a9a", marginTop: "2px" }}>
+                        {sub}
+                      </span>
                     </span>
                   </li>
                 ))}
@@ -325,8 +330,8 @@ export default function PricingSection() {
 
               <motion.p
                 variants={rowVariant}
-                className="m-t15"
-                style={{ fontSize: "0.8125rem", color: muted, marginTop: "1.25rem" }}
+                className="m-t13 whitespace-nowrap"
+                style={{ fontSize: "0.8125rem", color: muted, marginTop: "1.25rem", letterSpacing: "-0.01em" }}
               >
                 Book at your time · NY, London or Asia sessions
               </motion.p>
@@ -337,11 +342,11 @@ export default function PricingSection() {
                   Apply (takes 2 minutes)
                   <ExternalLink className="w-4 h-4" strokeWidth={2} />
                 </ShimmerButton>
-                <p className="m-t15" style={{ fontSize: "0.8125rem", color: muted, textAlign: "center", marginTop: "0.75rem" }}>
+                <p className="m-t13" style={{ fontSize: "0.8125rem", color: muted, textAlign: "center", marginTop: "0.75rem" }}>
                   I reply within 24 hours
                 </p>
                 <p
-                  className="m-t16 flex flex-wrap items-center justify-center gap-x-2 gap-y-1"
+                  className="m-t14 flex flex-wrap items-center justify-center gap-x-2 gap-y-1"
                   style={{ fontSize: "0.8125rem", color: muted, marginTop: "0.75rem" }}
                 >
                   <a
