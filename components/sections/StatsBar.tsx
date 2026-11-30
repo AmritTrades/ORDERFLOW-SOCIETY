@@ -8,7 +8,7 @@ const vp   = { once: true, margin: "-80px" } as const;
 const MONO = "var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace";
 
 const stats = [
-  { end: 40,  suffix: "+",     label: "Active Students"      },
+  { end: 90,  suffix: "+",     label: "Active Students"      },
   { end: 100, suffix: "%",     label: "Orderflow Focused"    },
   { end: 24,  suffix: "/7",    label: "Tape Reading Support" },
   { end: 10,  suffix: "",      label: "1-on-1 Sessions"      },
@@ -76,9 +76,7 @@ export default function StatsBar() {
   return (
     <section
       style={{
-        background: "var(--surface-1)",
-        borderTop: "1px solid var(--border)",
-        borderBottom: "1px solid var(--border)",
+        background: "var(--background)",
       }}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-14">

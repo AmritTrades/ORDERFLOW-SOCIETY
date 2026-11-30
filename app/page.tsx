@@ -3,7 +3,6 @@ import { HeroGeometric } from "@/components/ui/shape-landing-hero";
 import { FloatingDock }  from "@/components/ui/dock";
 import StatsBar          from "@/components/sections/StatsBar";
 import TradingStack      from "@/components/sections/TradingStack";
-import Community         from "@/components/sections/Community";
 import Comparison        from "@/components/sections/Comparison";
 import StudentSuccess    from "@/components/sections/StudentSuccess";
 import PricingSection    from "@/components/sections/PricingSection";
@@ -98,11 +97,6 @@ export default function Home() {
 
       {/* 6 — FAQ: plain-HTML answers for people and AI search */}
       <FAQ />
-
-      {/* 7 — Community: Free Discord (anchor #community) */}
-      <SectionReveal>
-        <Community />
-      </SectionReveal>
 
       {/* ── Footer chrome ── */}
       <TapeMarquee />

@@ -54,7 +54,7 @@ function ScarcityBadge() {
         className="inline-flex items-center gap-2 relative overflow-hidden"
         style={{
           borderRadius: "9999px",
-          padding: "0.38rem 1rem",
+          padding: "10px 18px",
           background: "rgba(245,200,66,0.07)",
           border: "1px solid rgba(245,200,66,0.28)",
         }}
@@ -77,14 +77,18 @@ function ScarcityBadge() {
           }}
         />
         <Users
-          width={11} height={11}
+          width={16} height={16}
           className="relative z-10 flex-shrink-0"
           style={{ color: "#f5c842" }}
           strokeWidth={2.5}
         />
         <span
-          className="relative z-10 label-mono"
-          style={{ fontSize: "0.6rem", letterSpacing: "0.14em", color: "#f5c842" }}
+          className="relative z-10 text-[13px] md:text-[14px] font-semibold uppercase"
+          style={{
+            fontFamily: '"SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace',
+            letterSpacing: "0.14em",
+            color: "#f5c842",
+          }}
         >
           LIMITED TO 5 STUDENTS PER MONTH
         </span>
@@ -192,11 +196,11 @@ export default function PricingSection() {
     <section
       id="mentorship"
       className="py-20 md:py-28 relative overflow-hidden"
-      style={{ background: "var(--surface-1)", borderTop: "1px solid var(--border)" }}
+      style={{ background: "var(--background)" }}
     >
       {/* Radial center lift */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="fade-y absolute inset-0 pointer-events-none"
         style={{
           background:
             "radial-gradient(ellipse 85% 70% at 50% 50%, var(--surface-2) 0%, transparent 65%)",
@@ -207,7 +211,7 @@ export default function PricingSection() {
 
         {/* Section label */}
         <motion.p
-          className="label-mono mb-4 text-center"
+          className="section-label text-center"
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={vp}
@@ -344,13 +348,43 @@ export default function PricingSection() {
 
               {/* CTA */}
               <motion.div variants={rowVariant}>
+                {/* What happens next */}
+                <div className="mb-5">
+                  <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-zinc-300">
+                    What happens next
+                  </p>
+                  <ol className="flex flex-col gap-1.5" style={{ fontSize: "0.875rem", color: "rgba(var(--foreground-rgb),0.72)", lineHeight: 1.5 }}>
+                    <li>1. Send the short form.</li>
+                    <li>2. I reply within 24 hours.</li>
+                    <li>3. If it&apos;s a fit, we pick your start date.</li>
+                  </ol>
+                </div>
+
                 <ShimmerButton href={APPLICATION_URL}>
-                  Submit Your Application
+                  Apply (takes 2 minutes)
                   <ExternalLink className="w-4 h-4" strokeWidth={2} />
                 </ShimmerButton>
-                <p style={{ fontSize: "0.8rem", color: "var(--muted-foreground)", textAlign: "center", marginTop: "0.9rem" }}>
-                  Want to talk to a current student before you apply? Just ask me.
-                </p>
+
+                <div className="mt-4 flex flex-col items-center gap-1.5 text-center">
+                  <a
+                    href="https://ig.me/m/amrittrades"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 transition-opacity hover:opacity-80"
+                    style={{ fontSize: "0.85rem", color: "var(--foreground)", fontWeight: 500 }}
+                  >
+                    Not ready? DM me your question on Instagram
+                  </a>
+                  <a
+                    href="https://discord.gg/bZ2hVCrCMw"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 transition-opacity hover:opacity-80"
+                    style={{ fontSize: "0.8rem", color: "var(--muted-foreground)" }}
+                  >
+                    Or join the free Discord first.
+                  </a>
+                </div>
               </motion.div>
             </motion.div>
           </motion.div>

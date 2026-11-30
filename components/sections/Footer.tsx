@@ -1,14 +1,13 @@
 "use client";
 
 const navLinks = [
-  { label: "Community",    href: "#community" },
   { label: "Mentorship",   href: "#mentorship" },
   { label: "Discord",      href: "https://discord.gg/bZ2hVCrCMw", external: true },
 ];
 
 export default function Footer() {
   return (
-    <footer style={{ background: "var(--surface-1)", borderTop: "1px solid var(--border)" }}>
+    <footer style={{ background: "var(--background)" }}>
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 items-start">
 

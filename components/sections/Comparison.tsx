@@ -74,7 +74,7 @@ export default function Comparison() {
     <section
       id="filter"
       className="py-20 md:py-28 relative overflow-hidden"
-      style={{ background: "var(--surface-1)", borderTop: "1px solid var(--border)" }}
+      style={{ background: "var(--background)" }}
     >
       {/* Responsive grid opacity via style tag */}
       <style>{`
@@ -85,7 +85,7 @@ export default function Comparison() {
 
       {/* ── Trading-chart grid background ── */}
       <div
-        className="comparison-grid-bg absolute inset-0 pointer-events-none"
+        className="comparison-grid-bg fade-y absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: `
             linear-gradient(rgba(var(--foreground-rgb),0.05) 1px, transparent 1px),
@@ -100,7 +100,7 @@ export default function Comparison() {
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse 80% 70% at 50% 50%, transparent 40%, var(--surface-1) 100%)",
+          background: "radial-gradient(ellipse 80% 70% at 50% 50%, transparent 40%, var(--background) 100%)",
         }}
       />
 
@@ -114,7 +114,7 @@ export default function Comparison() {
           viewport={viewport}
           className="mb-10 md:mb-16"
         >
-          <p className="label-mono mb-4">Is this right for you?</p>
+          <p className="section-label">Is this right for you?</p>
           <h2
             style={{
               fontSize: "clamp(2rem, 5vw, 4rem)",

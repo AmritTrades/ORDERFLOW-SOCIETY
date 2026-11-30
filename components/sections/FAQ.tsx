@@ -6,10 +6,10 @@ export default function FAQ() {
     <section
       id="faq"
       className="py-20 md:py-28"
-      style={{ background: "var(--background)", borderTop: "1px solid var(--border)" }}
+      style={{ background: "var(--background)" }}
     >
       <div className="max-w-3xl mx-auto px-6 lg:px-8">
-        <p className="label-mono mb-4">FAQ</p>
+        <p className="section-label">FAQ</p>
         <h2
           style={{
             fontSize: "clamp(2rem, 4vw, 3rem)",

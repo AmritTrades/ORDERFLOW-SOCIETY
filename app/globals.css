@@ -192,3 +192,47 @@ body {
   opacity: 0;
   transition: width 0.1s ease, opacity 0.3s ease;
 }
+
+/* ── Floating dock (moved from dock.tsx inline <style> to fix hydration mismatch) ── */
+.hover-halo { position: relative; }
+.hover-halo::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  box-shadow: 0 0 15px rgba(0, 255, 102, 0.3);
+}
+.hover-halo:hover::after { opacity: 1; }
+.tooltip {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.group:hover .tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Section background layers (glows, grids, patterns) fade out at the top and bottom
+   so nothing cuts off at a section edge and the page reads as one background */
+.fade-y {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+}
+
+/* Section label: the small caps line above every section heading */
+.section-label {
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b5b5b5;
+  margin-bottom: 12px;
+}
+@media (min-width: 768px) {
+  .section-label { font-size: 17px; }
+}
