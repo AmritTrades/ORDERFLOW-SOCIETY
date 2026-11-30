@@ -116,19 +116,19 @@ function initials(name: string) {
 }
 
 /* ─── Marquee card ────────────────────────────────────────────── */
-function ReviewCard({ review, tk, fluid = false }: { review: Review; tk: Tokens; fluid?: boolean }) {
+function ReviewCard({ review, tk }: { review: Review; tk: Tokens }) {
   const [hovered, setHovered] = useState(false);
 
   return (
     <motion.div
+      className="m-review"
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
       whileHover={{ scale: 1.02 }}
       transition={{ type: "spring", stiffness: 380, damping: 28 }}
       style={{
         flexShrink:           0,
-        width:                fluid ? "100%" : "clamp(240px, 28vw, 340px)",
-        height:               fluid ? "100%" : undefined,
+        width:                "clamp(240px, 28vw, 340px)",
         background:           tk.cardBg,
         border:               `1px solid ${tk.cardBorder(hovered ? 0.55 : 0.18)}`,
         borderRadius:         "14px",
@@ -280,7 +280,6 @@ function MarqueeTrack({
 
 export default function StudentSuccess() {
   const isDark = useIsDark();
-  const [featOpen, setFeatOpen] = useState(false);
   const tk     = buildTokens(isDark);
 
   return (
@@ -406,7 +405,7 @@ export default function StudentSuccess() {
           <Quote size={24} style={{ color: `${GOLD}0.4)`, marginBottom: "1rem" }} strokeWidth={1.5} />
 
           <p
-            className={`m-body ${featOpen ? "" : "m-clamp"}`}
+            className="m-body"
             style={{
             fontFamily:   SANS,
             fontSize:     "clamp(0.975rem, 1.4vw, 1.1rem)",
@@ -418,14 +417,6 @@ export default function StudentSuccess() {
           }}>
             {FEATURED.text}
           </p>
-          <button
-            type="button"
-            onClick={() => setFeatOpen((o) => !o)}
-            className="md:hidden -mt-3 mb-5 underline underline-offset-4"
-            style={{ fontSize: "0.875rem", color: `${GOLD}0.8)` }}
-          >
-            {featOpen ? "Show less" : "Read full review"}
-          </button>
 
           {/* Footer row */}
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
@@ -477,20 +468,8 @@ export default function StudentSuccess() {
         </motion.div>
       </div>
 
-      {/* ── Phones: one swipe row (scroll-snap) instead of two auto-scrolling rows ── */}
-      <div
-        className="md:hidden relative z-10 flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-4 pb-1"
-        style={{ scrollPaddingLeft: 16 }}
-      >
-        {[...ROW_1, ...ROW_2].map((r) => (
-          <div key={r.name} className="snap-start shrink-0 w-[82vw] max-w-[320px]">
-            <ReviewCard review={r} tk={tk} fluid />
-          </div>
-        ))}
-      </div>
-
-      {/* ── Infinite wheel — full bleed (tablet and desktop) ── */}
-      <div className="relative hidden md:block">
+      {/* ── Infinite wheel — full bleed ── */}
+      <div className="relative">
         <div className="flex flex-col gap-5">
           <MarqueeTrack reviews={ROW_1} direction="left"  speed={55} tk={tk} />
           <MarqueeTrack reviews={ROW_2} direction="right" speed={46} tk={tk} />
@@ -519,8 +498,7 @@ export default function StudentSuccess() {
           className="label-mono text-center"
           style={{ color: tk.hint, letterSpacing: "0.14em" }}
         >
-          <span className="md:hidden">swipe for more · all reviews are real</span>
-          <span className="hidden md:inline">hover to pause · all reviews are real</span>
+          hover to pause · all reviews are real
         </p>
       </div>
     </section>
