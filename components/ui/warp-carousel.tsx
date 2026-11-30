@@ -1034,6 +1034,9 @@ interface Live {
   fadeFrom: number;
   fadeT0: number;
   dragX: number;
+  downY: number;
+  pressing: boolean;
+  intent: "none" | "h" | "v";
   dragP: number;
   downX: number;
   moved: boolean;
@@ -1098,6 +1101,9 @@ export function WarpCarousel({
     fadeFrom: current,
     fadeT0: 0,
     dragX: 0,
+    downY: 0,
+    pressing: false,
+    intent: "none",
     dragP: 0,
     downX: 0,
     moved: false,
@@ -1449,21 +1455,47 @@ export function WarpCarousel({
   }, [seconds, autoplay, reduced]);
 
   /* ---------------- interaction ---------------- */
+  // A gesture only moves the ring once it is clearly horizontal. Vertical page scrolls (and the
+  // pointercancel the browser fires when it takes over a scroll) never drag or "tap" the ring.
+  const H_SLOP = 10; // px before a gesture counts as a horizontal drag
+  const TAP_SLOP = 6; // px a tap may wander
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (seconds !== undefined || e.button > 0) return;
     const L = live.current;
+    L.pressing = true;
+    L.intent = "none";
+    L.downX = e.clientX;
+    L.downY = e.clientY;
+    L.moved = false;
+  };
+
+  const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const L = live.current;
+    L.intent = "h";
     e.currentTarget.setPointerCapture?.(e.pointerId);
     L.mode = "drag";
-    L.dragX = e.clientX;
-    L.downX = e.clientX;
+    L.dragX = L.downX;
     L.dragP = L.P;
     L.v = 0;
-    L.moved = false;
+    L.moved = true;
     L.lastT = performance.now() / 1000;
     handles.current.kick();
   };
+
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const L = live.current;
+    if (!L.pressing) return;
+    if (L.intent === "none") {
+      const dx = Math.abs(e.clientX - L.downX);
+      const dy = Math.abs(e.clientY - L.downY);
+      if (dx > H_SLOP && dx > dy * 1.3) startDrag(e);
+      else if (dy > H_SLOP) {
+        L.intent = "v"; // vertical: leave it to the page scroll
+        L.pressing = false;
+        return;
+      } else return;
+    }
     if (L.mode !== "drag") return;
     const r = wrapRef.current!.getBoundingClientRect();
     const unitCss = Math.min(r.width / 720, r.height / 440);
@@ -1473,22 +1505,14 @@ export function WarpCarousel({
     L.v = 0.6 * L.v + 0.4 * ((P - L.P) / dt);
     L.P = P;
     L.lastT = now;
-    if (Math.abs(e.clientX - L.downX) > 5) L.moved = true;
     handles.current.draw();
   };
-  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+
+  /** End of a horizontal drag: spring to the nearest card in the throw direction. */
+  const endDrag = () => {
     const L = live.current;
-    if (L.mode !== "drag") return;
     const now = performance.now() / 1000;
     L.nextAuto = now + gap;
-    if (!L.moved) {
-      L.mode = "rest";
-      const r = wrapRef.current!.getBoundingClientRect();
-      const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
-      if (u > 168) request(lastIndex.current + 1);
-      else if (u < -168) request(lastIndex.current - 1);
-      return;
-    }
     if (now - L.lastT > 0.08) L.v = 0;
     const target = Math.round(L.P + L.v * 0.16);
     const from = Math.round(L.dragP - DRIFT);
@@ -1504,6 +1528,33 @@ export function WarpCarousel({
     }
     handles.current.kick();
   };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const L = live.current;
+    if (!L.pressing) return;
+    L.pressing = false;
+    if (L.mode === "drag") {
+      endDrag();
+      return;
+    }
+    // a genuine tap (barely moved) on a side card turns the ring one step towards it
+    const dx = Math.abs(e.clientX - L.downX);
+    const dy = Math.abs(e.clientY - L.downY);
+    if (L.intent !== "none" || dx > TAP_SLOP || dy > TAP_SLOP) return;
+    L.nextAuto = performance.now() / 1000 + gap;
+    const r = wrapRef.current!.getBoundingClientRect();
+    const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
+    if (u > 168) request(lastIndex.current + 1);
+    else if (u < -168) request(lastIndex.current - 1);
+  };
+
+  /** The browser took the gesture (usually a vertical scroll): never a tap; finish any drag cleanly. */
+  const onPointerCancel = () => {
+    const L = live.current;
+    L.pressing = false;
+    if (L.mode === "drag") endDrag();
+  };
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
@@ -1522,7 +1573,7 @@ export function WarpCarousel({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={onPointerCancel}
       onKeyDown={onKeyDown}
       style={{
         position: "relative",
