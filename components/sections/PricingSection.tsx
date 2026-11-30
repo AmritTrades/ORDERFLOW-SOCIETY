@@ -191,7 +191,6 @@ const rowVariant = {
 /* ══════════════════════════════════════════════════ */
 export default function PricingSection() {
   const [beam, setBeam] = useState(false);
-  const [showAllFeatures, setShowAllFeatures] = useState(false);
   return (
     <section
       id="mentorship"
@@ -334,10 +333,10 @@ export default function PricingSection() {
 
               {/* Features list */}
               <motion.ul variants={rowVariant} className="flex flex-col gap-3 mb-8">
-                {features.map((item, i) => (
+                {features.map(item => (
                   <li
                     key={item}
-                    className={`flex items-start gap-3 ${i >= 4 && !showAllFeatures ? "hidden md:flex" : ""}`}
+                    className="flex items-start gap-3"
                     style={{ fontSize: "0.9375rem", color: "rgba(var(--foreground-rgb),0.72)" }}
                   >
                     <Check />
@@ -345,16 +344,6 @@ export default function PricingSection() {
                   </li>
                 ))}
               </motion.ul>
-              {!showAllFeatures && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllFeatures(true)}
-                  className="md:hidden -mt-5 mb-6 self-start underline underline-offset-4"
-                  style={{ fontSize: "0.875rem", color: "var(--muted-foreground)" }}
-                >
-                  Show all {features.length} included
-                </button>
-              )}
 
               {/* CTA */}
               <motion.div variants={rowVariant}>

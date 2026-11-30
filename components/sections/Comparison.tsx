@@ -33,20 +33,21 @@ function BeamBorder({ color, speed = 3.5 }: { color: string; speed?: number }) {
   );
 }
 
+/* `full` shows on tablet and desktop (unchanged); `short` fits 1–2 lines on a phone */
 const forYou = [
-  "You're serious about futures and ready to put in genuine work every day",
-  "You're tired of lagging indicators and want to understand what's actually moving price",
-  "You can commit 1–2 hours a day to learning and reviewing your trades",
-  "You follow a structured system and trust the process even during drawdowns",
-  "You want honest, direct feedback — even when it's uncomfortable to hear",
+  { full: "You're serious about futures and ready to put in genuine work every day", short: "You're serious about futures and ready to work daily" },
+  { full: "You're tired of lagging indicators and want to understand what's actually moving price", short: "You're done with lagging indicators" },
+  { full: "You can commit 1–2 hours a day to learning and reviewing your trades", short: "You can commit 1–2 hours a day" },
+  { full: "You follow a structured system and trust the process even during drawdowns", short: "You follow a system and trust it in drawdowns" },
+  { full: "You want honest, direct feedback — even when it's uncomfortable to hear", short: "You want honest feedback, even when it stings" },
 ];
 
 const notForYou = [
-  "You want buy/sell signals or someone to trade for you",
-  "You expect to be profitable in a week without putting in the learning",
-  "You're trading money you cannot afford to lose",
-  "You're not open to abandoning what's been losing you money",
-  "You're looking for shortcuts — there aren't any in this craft",
+  { full: "You want buy/sell signals or someone to trade for you", short: "You want buy/sell signals or someone to trade for you" },
+  { full: "You expect to be profitable in a week without putting in the learning", short: "You expect profits in a week without learning" },
+  { full: "You're trading money you cannot afford to lose", short: "You're trading money you can't afford to lose" },
+  { full: "You're not open to abandoning what's been losing you money", short: "You won't drop what's been losing you money" },
+  { full: "You're looking for shortcuts — there aren't any in this craft", short: "You want shortcuts. There aren't any" },
 ];
 
 const rowItem = {
@@ -70,12 +71,10 @@ const iconPop = {
 export default function Comparison() {
   const [beamL, setBeamL] = useState(false);
   const [beamR, setBeamR] = useState(false);
-  const [allFor, setAllFor] = useState(false);
-  const [allNot, setAllNot] = useState(false);
   return (
     <section
       id="filter"
-      className="py-12 md:py-28 relative overflow-hidden"
+      className="pt-20 pb-12 md:py-28 relative overflow-hidden"
       style={{ background: "var(--background)" }}
     >
       {/* Responsive grid opacity via style tag */}
@@ -145,7 +144,7 @@ export default function Comparison() {
 
         {/* ── Bento comparison grid ── */}
         {/* gap-10 on mobile keeps stacked cards separated; gap-6 on desktop is side-by-side */}
-        <div className="grid md:grid-cols-2 gap-5 md:gap-6">
+        <div className="grid md:grid-cols-2 gap-4 md:gap-6">
 
           {/* ── LEFT: FOR YOU — green glow ── */}
           <motion.div
@@ -189,15 +188,15 @@ export default function Comparison() {
               }}
             />
 
-            <div className="relative p-5 md:p-8">
+            <div className="relative p-[18px] md:p-8">
               {/* Card header */}
-              <div className="flex items-center gap-3 mb-5 md:mb-8">
+              <div className="flex items-center gap-3 mb-3 md:mb-8">
                 <motion.div
                   initial={{ scale: 0, rotate: -120, opacity: 0 }}
                   whileInView={{ scale: 1, rotate: 0, opacity: 1 }}
                   viewport={{ once: true, margin: "-80px 0px" }}
                   transition={{ type: "spring", stiffness: 380, damping: 15, delay: 0.1 }}
-                  className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0"
+                  className="flex items-center justify-center w-9 h-9 md:w-8 md:h-8 rounded-full flex-shrink-0"
                   style={{
                     background: "rgba(34,197,94,0.12)",
                     border: "1px solid rgba(34,197,94,0.35)",
@@ -206,7 +205,7 @@ export default function Comparison() {
                 >
                   <Check className="w-4 h-4" style={{ color: "rgb(34,197,94)" }} strokeWidth={2.5} />
                 </motion.div>
-                <h3 className="text-[0.82rem] md:text-[0.9375rem]"
+                <h3 className="text-[17px] md:text-[0.9375rem]"
                   style={{
                     fontWeight: 600,
                     color: "var(--foreground)",
@@ -230,13 +229,13 @@ export default function Comparison() {
               <ul className="flex flex-col">
                 {forYou.map((item, i) => (
                   <motion.li
-                    key={item}
+                    key={item.full}
                     custom={i}
                     variants={rowItem}
                     initial="hidden"
                     whileInView="visible"
                     viewport={viewport}
-                    className={`items-start gap-3 py-3 md:py-3.5 ${i >= 3 && !allFor ? "hidden md:flex" : "flex"}`}
+                    className="flex items-start gap-3 py-2.5 md:py-3.5"
                     style={{
                       borderTop:
                         i === 0
@@ -260,28 +259,19 @@ export default function Comparison() {
                       />
                     </motion.span>
                     <span
-                      className="m-body"
+                      className="m-fit"
                       style={{
                         fontSize: "0.875rem",
                         color: "rgba(var(--foreground-rgb),0.72)",
                         lineHeight: 1.75,
                       }}
                     >
-                      {item}
+                      <span className="md:hidden">{item.short}</span>
+                      <span className="hidden md:inline">{item.full}</span>
                     </span>
                   </motion.li>
                 ))}
               </ul>
-              {!allFor && (
-                <button
-                  type="button"
-                  onClick={() => setAllFor(true)}
-                  className="md:hidden mt-2 underline underline-offset-4"
-                  style={{ fontSize: "0.875rem", color: "var(--muted-foreground)" }}
-                >
-                  Show all {forYou.length}
-                </button>
-              )}
             </div>
           </motion.div>
 
@@ -327,15 +317,15 @@ export default function Comparison() {
               }}
             />
 
-            <div className="relative p-5 md:p-8">
+            <div className="relative p-[18px] md:p-8">
               {/* Card header */}
-              <div className="flex items-center gap-3 mb-5 md:mb-8">
+              <div className="flex items-center gap-3 mb-3 md:mb-8">
                 <motion.div
                   initial={{ scale: 0, rotate: 120, opacity: 0 }}
                   whileInView={{ scale: 1, rotate: 0, opacity: 1 }}
                   viewport={{ once: true, margin: "-80px 0px" }}
                   transition={{ type: "spring", stiffness: 380, damping: 15, delay: 0.1 }}
-                  className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0"
+                  className="flex items-center justify-center w-9 h-9 md:w-8 md:h-8 rounded-full flex-shrink-0"
                   style={{
                     background: "rgba(239,68,68,0.1)",
                     border: "1px solid rgba(239,68,68,0.28)",
@@ -344,7 +334,7 @@ export default function Comparison() {
                 >
                   <X className="w-4 h-4" style={{ color: "rgb(239,68,68)" }} strokeWidth={2.5} />
                 </motion.div>
-                <h3 className="text-[0.82rem] md:text-[0.9375rem]"
+                <h3 className="text-[17px] md:text-[0.9375rem]"
                   style={{
                     fontWeight: 600,
                     color: "var(--muted-foreground)",
@@ -368,13 +358,13 @@ export default function Comparison() {
               <ul className="flex flex-col">
                 {notForYou.map((item, i) => (
                   <motion.li
-                    key={item}
+                    key={item.full}
                     custom={i}
                     variants={rowItem}
                     initial="hidden"
                     whileInView="visible"
                     viewport={viewport}
-                    className={`items-start gap-3 py-3 md:py-3.5 ${i >= 3 && !allNot ? "hidden md:flex" : "flex"}`}
+                    className="flex items-start gap-3 py-2.5 md:py-3.5"
                     style={{
                       borderTop:
                         i === 0
@@ -398,28 +388,19 @@ export default function Comparison() {
                       />
                     </motion.span>
                     <span
-                      className="m-body"
+                      className="m-fit"
                       style={{
                         fontSize: "0.875rem",
                         color: "rgba(var(--foreground-rgb),0.42)",
                         lineHeight: 1.75,
                       }}
                     >
-                      {item}
+                      <span className="md:hidden">{item.short}</span>
+                      <span className="hidden md:inline">{item.full}</span>
                     </span>
                   </motion.li>
                 ))}
               </ul>
-              {!allNot && (
-                <button
-                  type="button"
-                  onClick={() => setAllNot(true)}
-                  className="md:hidden mt-2 underline underline-offset-4"
-                  style={{ fontSize: "0.875rem", color: "var(--muted-foreground)" }}
-                >
-                  Show all {notForYou.length}
-                </button>
-              )}
             </div>
           </motion.div>
 

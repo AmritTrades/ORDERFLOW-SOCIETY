@@ -250,6 +250,7 @@ body {
   .m-btn  { padding-top: 14px !important; padding-bottom: 14px !important; }
   .m-small { font-size: 12px !important; }
   .m-review { width: 85vw !important; padding: 20px !important; }
+  .m-fit { font-size: 15px !important; line-height: 1.4 !important; }
   .m-clamp {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -257,5 +258,5 @@ body {
     overflow: hidden;
   }
   /* anchor jumps (#mentorship, #tools…) land below the floating navbar */
-  section[id] { scroll-margin-top: 56px; }
+  section[id] { scroll-margin-top: 76px; }
 }
