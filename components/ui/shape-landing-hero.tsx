@@ -195,7 +195,7 @@ function HeroGeometric({
       <div
         aria-hidden
         className="absolute bottom-0 left-0 right-0 h-56 pointer-events-none"
-        style={{ background: "linear-gradient(to bottom, transparent, var(--surface-1))", zIndex: 5 }}
+        style={{ background: "linear-gradient(to bottom, transparent, var(--background))", zIndex: 5 }}
       />
 
       {/* ══ HERO CONTENT ══ */}
@@ -332,7 +332,7 @@ function HeroGeometric({
             />
 
             <div className="relative z-10 flex flex-col gap-3.5">
-              {/* Row A — Primary + IQ Capital, balanced ShinyButtons side-by-side */}
+              {/* Row A — Primary (mentorship) + secondary (free Discord) */}
               <div className="flex flex-col sm:flex-row items-center gap-4">
 
                 {/* Button 1 — Mentorship (scrolls to #mentorship) */}
@@ -341,17 +341,20 @@ function HeroGeometric({
                   <span className="text-base">→</span>
                 </ShinyButton>
 
-                {/* Button 2 — IQ Capital ($9 evaluation) */}
-                <ShinyButton
-                  className="h-14 min-w-[240px] px-8 text-sm"
-                  href="https://checkout.iqcapital.io/products?aff=apsim"
-                  rel="noopener noreferrer"
+                {/* Button 2 — Free Discord (secondary, outline) */}
+                <a
+                  href="https://discord.gg/bZ2hVCrCMw"
                   target="_blank"
-                  variant="emerald"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-14 min-w-[240px] items-center justify-center gap-2 rounded-full px-8 text-sm font-bold uppercase tracking-[0.05em] transition-colors hover:bg-white/5"
+                  style={{
+                    border: "1px solid rgba(var(--foreground-rgb),0.22)",
+                    color: "var(--foreground)",
+                  }}
                 >
-                  <span className="font-semibold text-sm tracking-wide text-white">Get Funded for $9</span>
+                  <span>Join Free Discord</span>
                   <span className="text-base">↗</span>
-                </ShinyButton>
+                </a>
               </div>
             </div>
           </div>
@@ -389,7 +392,7 @@ function HeroGeometric({
             </span>
             <span style={{ fontSize: "0.8125rem", color: "rgba(var(--foreground-rgb),0.38)", letterSpacing: "-0.01em" }}>
               Joined by{" "}
-              <span style={{ color: "rgba(var(--foreground-rgb),0.7)" }}>100+ Funded Traders</span>{" "}
+              <span style={{ color: "var(--foreground)", fontWeight: 600 }}>100+ Traders</span>{" "}
               Scaling Their Edge
             </span>
           </div>

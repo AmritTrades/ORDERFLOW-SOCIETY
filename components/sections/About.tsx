@@ -96,11 +96,11 @@ export default function About() {
     <section
       id="about"
       className="py-36 relative overflow-hidden"
-      style={{ background: "var(--surface-1)", borderTop: "1px solid var(--border)" }}
+      style={{ background: "var(--background)" }}
     >
       {/* ── Radial gradient: center slightly lifted, edges fade back ── */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="fade-y absolute inset-0 pointer-events-none"
         style={{
           background:
             "radial-gradient(ellipse 85% 70% at 50% 50%, var(--surface-2) 0%, transparent 65%)",

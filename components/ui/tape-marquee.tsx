@@ -77,9 +77,7 @@ export default function TapeMarquee() {
   return (
     <div
       style={{
-        background: "var(--surface-1)",
-        borderTop: "1px solid var(--border)",
-        borderBottom: "1px solid var(--border)",
+        background: "var(--background)",
         overflow: "hidden",
         position: "relative",
         height: "44px",
@@ -98,12 +96,12 @@ export default function TapeMarquee() {
       {/* Left fade mask */}
       <div
         className="absolute left-0 top-0 bottom-0 w-24 pointer-events-none z-10"
-        style={{ background: "linear-gradient(to right, var(--surface-1), transparent)" }}
+        style={{ background: "linear-gradient(to right, var(--background), transparent)" }}
       />
       {/* Right fade mask */}
       <div
         className="absolute right-0 top-0 bottom-0 w-24 pointer-events-none z-10"
-        style={{ background: "linear-gradient(to left, var(--surface-1), transparent)" }}
+        style={{ background: "linear-gradient(to left, var(--background), transparent)" }}
       />
 
       {/* Scrolling track — two copies for seamless loop */}

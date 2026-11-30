@@ -285,11 +285,11 @@ export default function StudentSuccess() {
     <section
       id="student-success"
       className="py-20 md:py-28 relative overflow-hidden"
-      style={{ background: "var(--background)", borderTop: "1px solid var(--border)" }}
+      style={{ background: "var(--background)" }}
     >
       {/* Dot grid */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="fade-y absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: `radial-gradient(${tk.dotColor} 1px, transparent 1px)`,
           backgroundSize:  "28px 28px",
@@ -306,7 +306,7 @@ export default function StudentSuccess() {
       {/* Ambient bloom */}
       {isDark && (
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="fade-y absolute inset-0 pointer-events-none"
           style={{
             background:
               "radial-gradient(ellipse 55% 35% at 50% 72%, rgba(0,255,65,0.025) 0%, transparent 70%)",
@@ -325,10 +325,7 @@ export default function StudentSuccess() {
           transition={{ duration: 0.65, ease: EASE }}
           className="mb-14"
         >
-          <p
-            className="label-mono mb-4"
-            style={{ color: tk.label, letterSpacing: "0.18em" }}
-          >
+          <p className="section-label">
             Student Success
           </p>
 

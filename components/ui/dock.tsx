@@ -3,7 +3,6 @@
 import React from "react";
 import {
   Home,
-  Users,
   GraduationCap,
   Layers,
   MessageSquare,
@@ -26,7 +25,6 @@ export function FloatingDock() {
 
           {/* Navigation Links */}
           <DockIcon href="#" icon={Home} label="Home" />
-          <DockIcon href="#community" icon={Users} label="Community" />
           <DockIcon href="#mentorship" icon={GraduationCap} label="Mentorship" />
           <DockIcon href="#tools" icon={Layers} label="Stack" />
           <DockIcon href="https://discord.gg/bZ2hVCrCMw" icon={MessageSquare} label="Discord" isExternal />
@@ -43,29 +41,6 @@ export function FloatingDock() {
 
         </div>
       </div>
-
-      <style>{`
-        .hover-halo { position: relative; }
-        .hover-halo::after {
-          content: "";
-          position: absolute;
-          inset: -2px;
-          border-radius: inherit;
-          opacity: 0;
-          transition: opacity 0.25s, transform 0.25s;
-          box-shadow: 0 0 15px rgba(0, 255, 102, 0.3);
-        }
-        .hover-halo:hover::after { opacity: 1; }
-        .tooltip {
-          opacity: 0;
-          transform: translateY(6px);
-          transition: opacity 0.2s, transform 0.2s;
-        }
-        .group:hover .tooltip {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      `}</style>
     </div>
   );
 }

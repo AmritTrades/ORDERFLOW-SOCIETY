@@ -8,12 +8,12 @@ export default function FinalCTA() {
   return (
     <section
       className="py-40 relative overflow-hidden"
-      style={{ background: "var(--background)", borderTop: "1px solid var(--border)" }}
+      style={{ background: "var(--background)" }}
     >
       {/* ── Multi-layer radial spotlight ── */}
       {/* Outer ambient glow */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="fade-y absolute inset-0 pointer-events-none"
         style={{
           background:
             "radial-gradient(ellipse 80% 60% at 50% 35%, rgba(var(--foreground-rgb),0.055) 0%, transparent 70%)",
@@ -21,7 +21,7 @@ export default function FinalCTA() {
       />
       {/* Inner bright core — tighter spotlight behind headline */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="fade-y absolute inset-0 pointer-events-none"
         style={{
           background:
             "radial-gradient(ellipse 45% 35% at 50% 30%, rgba(var(--foreground-rgb),0.09) 0%, transparent 55%)",
@@ -39,7 +39,7 @@ export default function FinalCTA() {
 
         {/* Label */}
         <motion.p
-          className="label-mono mb-10"
+          className="section-label"
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
