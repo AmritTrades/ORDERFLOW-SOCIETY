@@ -242,7 +242,7 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (max-width: 767px) {
-  .m-h1   { font-size: 36px !important; line-height: 1 !important; margin-bottom: 1.25rem !important; }
+  .m-h1   { font-size: 56px !important; line-height: 1 !important; margin-bottom: 1.25rem !important; }
   .m-h2   { font-size: 32px !important; line-height: 1.1 !important; }
   .m-sub  { font-size: 17px !important; line-height: 1.45 !important; }
   .m-body { font-size: 15px !important; line-height: 1.45 !important; }

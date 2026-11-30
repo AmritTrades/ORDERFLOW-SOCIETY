@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
 
@@ -109,7 +109,6 @@ const navBtn =
 export default function TradingStack() {
   const [index, setIndex] = useState(0); // carousel target (prev/next drive this)
   const [front, setFront] = useState(0); // card visually in front (drives the text below)
-  const reduced = useReducedMotion();
   const tool = tools[front];
   const go = (d: number) => setIndex((i) => (i + d + tools.length) % tools.length);
 
@@ -162,9 +161,7 @@ export default function TradingStack() {
             index={index}
             onIndexChange={setIndex}
             onFrontChange={setFront}
-            autoplay={!reduced}
-            interval={5}
-            step={1}
+            autoplay={false} /* starts and stays on ATAS until the visitor moves it */
             background={STAGE_BG}
             glowFalloff={[1.2, 1.2, 1.2]}
             warp={0.2}
