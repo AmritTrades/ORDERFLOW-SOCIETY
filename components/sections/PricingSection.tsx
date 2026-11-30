@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Users } from "lucide-react";
+import { ExternalLink, Users, Video, LineChart, MessageCircle, LayoutTemplate } from "lucide-react";
 import { useState } from "react";
 
 function BeamBorder({ speed = 4 }: { speed?: number }) {
@@ -153,40 +153,27 @@ function ShimmerButton({ href, children }: { href: string; children: React.React
 }
 
 /* ── Check icon ── */
-function Check() {
-  return (
-    <svg
-      width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      style={{
-        color: "rgba(var(--foreground-rgb),0.55)",
-        flexShrink: 0,
-        marginTop: "2px",
-      }}
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-    </svg>
-  );
-}
+const INSTAGRAM_DM_URL = "https://ig.me/m/amrittrades";
+const DISCORD_URL      = "https://discord.gg/bZ2hVCrCMw";
 
-const features = [
-  "10 Private 1-on-1 Sessions with Amrit (60–90 mins each)",
-  "Daily Trade Reviews & Personal Playbook Audits",
-  "Direct 1-on-1 Private Chat & Ongoing Feedback",
-  "Complete Orderflow Society Workspace & ATAS / TradingView Templates",
-  "Full Access to Trade Archive & Breakdowns",
-  "Sessions booked whenever suits you: you tell me when, we book it",
-  "Start on the New York session, then London or Asia if you need it",
+const points = [
+  { icon: Video,          text: "10 private sessions (60–90 min)" },
+  { icon: LineChart,      text: "Daily trade reviews" },
+  { icon: MessageCircle,  text: "Private chat with me" },
+  { icon: LayoutTemplate, text: "My ATAS templates & trade archive" },
 ];
 
 /* Card stagger variants */
 const cardVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.2 } },
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
 };
 const rowVariant = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
 };
+
+const muted = "var(--muted-foreground)";
 
 /* ══════════════════════════════════════════════════ */
 export default function PricingSection() {
@@ -194,7 +181,7 @@ export default function PricingSection() {
   return (
     <section
       id="mentorship"
-      className="py-12 md:py-28 relative overflow-hidden"
+      className="py-12 md:py-24 relative overflow-hidden"
       style={{ background: "var(--background)" }}
     >
       {/* Radial center lift */}
@@ -208,7 +195,7 @@ export default function PricingSection() {
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
 
-        {/* Section label */}
+        {/* 1. Label */}
         <motion.p
           className="section-label text-center"
           initial={{ opacity: 0, y: 16 }}
@@ -219,54 +206,50 @@ export default function PricingSection() {
           Apply for Mentorship
         </motion.p>
 
-        {/* Scarcity badge */}
-        <ScarcityBadge />
-
-        {/* Section heading */}
+        {/* 2. Heading */}
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={vp}
-          transition={{ duration: 0.6, delay: 0.08, ease: EASE }}
-          className="text-center mb-8 md:mb-12"
+          transition={{ duration: 0.6, delay: 0.06, ease: EASE }}
+          className="m-h30 text-center mb-5 md:mb-6"
           style={{
-            fontSize: "clamp(1.6rem, 3vw, 2.4rem)",
+            fontSize: "clamp(2rem, 3.2vw, 2.75rem)",
             fontWeight: 700,
             color: "var(--foreground)",
             letterSpacing: "-0.04em",
             lineHeight: 1.1,
           }}
         >
-          One programme.
-          <br />
-          <span style={{ fontWeight: 300, color: "var(--muted-foreground)", fontSize: "0.7em" }}>
-            Mentorship by application only.
-          </span>
+          1-on-1 Orderflow Mentorship
         </motion.h2>
 
-        {/* ── Single elite card ── */}
+        {/* 3. Gold scarcity pill */}
+        <ScarcityBadge />
+
+        {/* 4. Price card */}
         <div className="flex justify-center">
           <motion.div
-            initial={{ opacity: 0, y: 32 }}
+            initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={vp}
-            transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
+            transition={{ duration: 0.65, delay: 0.1, ease: EASE }}
             whileHover={{
-              scale: 1.012,
+              scale: 1.01,
               transition: { type: "spring", stiffness: 280, damping: 30 },
             }}
             onHoverStart={() => setBeam(true)}
             onHoverEnd={() => setBeam(false)}
-            className="relative overflow-hidden m-card"
+            className="relative overflow-hidden m-card24"
             style={{
               width: "100%",
-              maxWidth: "42rem",
+              maxWidth: "35rem",
               borderRadius: "1.5rem",
               border: "1px solid var(--border-bright)",
               background: "rgba(var(--background-rgb),0.6)",
               backdropFilter: "blur(28px)",
               WebkitBackdropFilter: "blur(28px)",
-              padding: "2.5rem",
+              padding: "2.25rem",
               boxShadow:
                 "0 0 40px rgba(var(--foreground-rgb),0.06), 0 0 80px rgba(var(--foreground-rgb),0.03), inset 0 1px 0 rgba(var(--foreground-rgb),0.08)",
             }}
@@ -289,7 +272,6 @@ export default function PricingSection() {
               }}
             />
 
-            {/* Staggered card content */}
             <motion.div
               variants={cardVariants}
               initial="hidden"
@@ -297,113 +279,95 @@ export default function PricingSection() {
               viewport={vp}
               className="flex flex-col"
             >
-              {/* Card title */}
-              <motion.p
-                variants={rowVariant}
-                className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-zinc-300 sm:text-sm"
-              >
-                1-on-1 Orderflow Mentorship
-              </motion.p>
-
-              {/* Pricing */}
-              <motion.div variants={rowVariant} className="mb-6">
-                <p
-                  style={{
-                    fontSize: "0.9375rem",
-                    color: "var(--muted-foreground)",
-                    lineHeight: 1.6,
-                  }}
-                >
-                  <span style={{ color: "var(--foreground)", fontWeight: 600, fontSize: "1.5rem" }}>$999</span>
-                  {" "}for all 10 sessions
-                  <span style={{ display: "block", fontSize: "0.85rem", marginTop: "0.35rem" }}>
-                    Booked one by one, 10 sessions would cost <span style={{ textDecoration: "line-through" }}>$1,500</span> ($150 each).
+              {/* Price */}
+              <motion.div variants={rowVariant}>
+                <p className="flex items-baseline gap-2 flex-wrap">
+                  <span
+                    className="m-price"
+                    style={{ fontSize: "3rem", fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.04em", lineHeight: 1 }}
+                  >
+                    $999
                   </span>
-                  <span style={{ display: "block", fontSize: "0.85rem", marginTop: "0.2rem" }}>
-                    Or split it: <span style={{ color: "var(--foreground)", fontWeight: 600 }}>$500 to start</span>, the second $500 after session 4.
-                  </span>
+                  <span className="m-t20" style={{ fontSize: "1.0625rem", color: muted }}>· 10 sessions</span>
+                </p>
+                <p className="m-t16" style={{ fontSize: "0.875rem", color: muted, marginTop: "0.5rem" }}>
+                  or $500 now, $500 after session 4
                 </p>
               </motion.div>
 
               {/* Divider */}
               <motion.div
                 variants={rowVariant}
-                style={{ height: "1px", background: "var(--border)", marginBottom: "1.5rem" }}
+                className="my-5 md:my-6"
+                style={{ height: "1px", background: "var(--border)" }}
               />
 
-              {/* Features list */}
-              <motion.ul variants={rowVariant} className="flex flex-col gap-3 mb-8">
-                {features.map(item => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3"
-                    style={{ fontSize: "0.9375rem", color: "rgba(var(--foreground-rgb),0.72)" }}
-                  >
-                    <Check />
-                    {item}
+              {/* What you get: list on phones, 2 x 2 on desktop */}
+              <motion.ul variants={rowVariant} className="grid grid-cols-1 md:grid-cols-2 gap-[14px] md:gap-x-5 md:gap-y-4">
+                {points.map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-3">
+                    <span
+                      aria-hidden
+                      className="grid h-11 w-11 md:h-8 md:w-8 flex-shrink-0 place-items-center rounded-lg"
+                      style={{
+                        background: "rgba(var(--foreground-rgb),0.05)",
+                        border: "1px solid var(--border-bright)",
+                      }}
+                    >
+                      <Icon className="h-[22px] w-[22px] md:h-4 md:w-4" strokeWidth={1.75} style={{ color: "rgba(var(--foreground-rgb),0.8)" }} />
+                    </span>
+                    <span className="m-t17" style={{ fontSize: "0.9375rem", lineHeight: 1.35, color: "rgba(var(--foreground-rgb),0.82)" }}>
+                      {text}
+                    </span>
                   </li>
                 ))}
               </motion.ul>
 
-              {/* CTA */}
-              <motion.div variants={rowVariant}>
-                {/* What happens next */}
-                <div className="mb-5">
-                  <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-zinc-300">
-                    What happens next
-                  </p>
-                  <ol className="flex flex-col gap-1.5" style={{ fontSize: "0.875rem", color: "rgba(var(--foreground-rgb),0.72)", lineHeight: 1.5 }}>
-                    <li>1. Send the short form.</li>
-                    <li>2. I reply within 24 hours.</li>
-                    <li>3. If it&apos;s a fit, we pick your start date.</li>
-                  </ol>
-                </div>
+              <motion.p
+                variants={rowVariant}
+                className="m-t15"
+                style={{ fontSize: "0.8125rem", color: muted, marginTop: "1.25rem" }}
+              >
+                Book at your time · NY, London or Asia sessions
+              </motion.p>
 
+              {/* Apply */}
+              <motion.div variants={rowVariant} className="mt-5 md:mt-6">
                 <ShimmerButton href={APPLICATION_URL}>
                   Apply (takes 2 minutes)
                   <ExternalLink className="w-4 h-4" strokeWidth={2} />
                 </ShimmerButton>
-
-                <div className="mt-4 flex flex-col items-center gap-1.5 text-center">
+                <p className="m-t15" style={{ fontSize: "0.8125rem", color: muted, textAlign: "center", marginTop: "0.75rem" }}>
+                  I reply within 24 hours
+                </p>
+                <p
+                  className="m-t16 flex flex-wrap items-center justify-center gap-x-2 gap-y-1"
+                  style={{ fontSize: "0.8125rem", color: muted, marginTop: "0.75rem" }}
+                >
                   <a
-                    href="https://ig.me/m/amrittrades"
+                    href={INSTAGRAM_DM_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline underline-offset-4 transition-opacity hover:opacity-80"
-                    style={{ fontSize: "0.85rem", color: "var(--foreground)", fontWeight: 500 }}
+                    style={{ color: "var(--foreground)" }}
                   >
-                    Not ready? DM me your question on Instagram
+                    DM me on Instagram
                   </a>
+                  <span aria-hidden>·</span>
                   <a
-                    href="https://discord.gg/bZ2hVCrCMw"
+                    href={DISCORD_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline underline-offset-4 transition-opacity hover:opacity-80"
-                    style={{ fontSize: "0.8rem", color: "var(--muted-foreground)" }}
+                    style={{ color: "var(--foreground)" }}
                   >
-                    Or join the free Discord first.
+                    Join free Discord
                   </a>
-                </div>
+                </p>
               </motion.div>
             </motion.div>
           </motion.div>
         </div>
-
-        {/* Footnote */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={vp}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          style={{
-            fontSize: "0.72rem",
-            color: "var(--muted-foreground)",
-            textAlign: "center",
-            marginTop: "1.5rem",
-          }}
-        >
-          Mentorship by application only · All sessions conducted via Discord / Zoom
-        </motion.p>
 
       </div>
     </section>
