@@ -15,10 +15,11 @@ const GRAIN_URI =
 /*
  * The whole intro runs on CSS keyframes, so it starts on the very first paint
  * (it is in the server HTML) and never waits for JavaScript, fonts, images or WebGL.
- * Same design and timing as before:
+ * Same design as before, with a longer hold on the logo:
  *   0 – 0.65 s     text blurs in + letter-spacing expands   (easeOutExpo-ish 0.16,1,0.3,1)
  *   0.55 – 1.0 s   hairline grows
- *   1.0 – 1.55 s   whole panel slides up (-100%)             (easeInOutQuart 0.76,0,0.24,1)
+ *   1.0 – 1.65 s   logo holds
+ *   1.65 – 2.2 s   whole panel slides up (-100%)             (easeInOutQuart 0.76,0,0.24,1)
  * html[data-splash=skip] (set by the inline head script for repeat visits and
  * reduced motion) hides it before the first paint.
  */
@@ -43,7 +44,7 @@ const SPLASH_CSS = `
   to   { transform: translateY(-100%); visibility: hidden; }
 }
 .ofs-splash {
-  animation: ofs-splash-out 0.55s cubic-bezier(0.76, 0, 0.24, 1) 1s both;
+  animation: ofs-splash-out 0.55s cubic-bezier(0.76, 0, 0.24, 1) 1.65s both;
 }
 .ofs-splash-text {
   animation:
@@ -56,8 +57,8 @@ const SPLASH_CSS = `
 html[data-splash=skip] .ofs-splash { display: none; }
 `;
 
-/* The slide-up ends 1.55 s after the panel first paints */
-const END_MS = 1550;
+/* The slide-up ends 2.2 s after the panel first paints */
+const END_MS = 2200;
 
 export default function SplashScreen({ onComplete }: { onComplete: () => void }) {
   /* Stable ref so effects don't need onComplete in their deps */
@@ -86,7 +87,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
       (a) => (a as CSSAnimation).animationName === "ofs-splash-out"
     );
     if (anim && typeof anim.startTime === "number") {
-      // startTime is on the same clock as performance.now(); the 1 s delay comes after it
+      // startTime is on the same clock as performance.now(); the 1.65 s delay comes after it
       left = anim.startTime + END_MS + 100 - performance.now();
     }
     const t = setTimeout(finish, Math.max(0, left));
