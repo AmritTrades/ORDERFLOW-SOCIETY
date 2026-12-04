@@ -1380,8 +1380,9 @@ export function WarpCarousel({
     let unit = 1;
     const resize = () => {
       const r = wrap.getBoundingClientRect();
-      // pixel ratio capped at 1.5, backing store capped at 3840 px wide
-      const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 1.5, 3840 / Math.max(1, r.width)));
+      // pixel ratio capped at 1.5, and the backing store at 1100 x 560 CSS px worth (1650 x 840)
+      // so large monitors never draw a huge canvas; the phone stage is smaller, so unaffected
+      const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 1.5, 1650 / Math.max(1, r.width), 840 / Math.max(1, r.height)));
       W = Math.max(2, Math.round(r.width * dpr));
       H = Math.max(2, Math.round(r.height * dpr));
       if (canvas.width !== W) canvas.width = W;

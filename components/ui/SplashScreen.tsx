@@ -65,6 +65,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
         justifyContent: "center",
         zIndex:         9999,
         overflow:       "hidden",
+        willChange:     "transform", // the panel only exists while the intro runs
       }}
     >
       {/*

@@ -3,12 +3,30 @@
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
 import { isWebGLSupported } from "@/lib/webgl";
+import { onIntroDone } from "@/lib/intro";
 
 export function GenerativeArtScene() {
   const mountRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<THREE.PointLight | null>(null);
 
+  // Desktop: the heavy WebGL setup waits until the intro's slide-up has finished, so the
+  // slide stays smooth (lib/intro has a failsafe). Phones start right away, as before.
   useEffect(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    const run = () => {
+      if (!cancelled) cleanup = setup();
+    };
+    const desktop = window.matchMedia("(min-width: 768px)").matches;
+    const stopWaiting = desktop ? onIntroDone(run) : (run(), () => {});
+    return () => {
+      cancelled = true;
+      stopWaiting();
+      cleanup?.();
+    };
+  }, []);
+
+  function setup(): (() => void) | undefined {
     const currentMount = mountRef.current;
     if (!currentMount) return;
     if (!isWebGLSupported()) return;
@@ -165,7 +183,7 @@ export function GenerativeArtScene() {
       }
       renderer.dispose();
     };
-  }, []);
+  }
 
   return <div ref={mountRef} className="absolute inset-0 w-full h-full z-0" />;
 }

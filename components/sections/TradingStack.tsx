@@ -112,7 +112,7 @@ export default function TradingStack() {
   const tool = tools[front];
   const go = (d: number) => setIndex((i) => (i + d + tools.length) % tools.length);
 
-  // Desktop (768px+) runs with no lens warp so the side cards don't stretch; mobile keeps 0.2
+  // Desktop (768px+) uses a light 0.15 warp inside the 1100px container; mobile keeps 0.2
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -176,7 +176,7 @@ export default function TradingStack() {
             autoplay={false} /* starts and stays on ATAS until the visitor moves it */
             background={STAGE_BG}
             glowFalloff={[1.2, 1.2, 1.2]}
-            warp={isDesktop ? 0 : 0.2}
+            warp={isDesktop ? 0.15 : 0.2}
             font={SITE_FONT}
             ariaLabel="My trading stack"
             style={{ width: "100%", height: "100%", minHeight: 0, aspectRatio: "auto" }}
