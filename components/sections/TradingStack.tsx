@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
@@ -112,13 +112,24 @@ export default function TradingStack() {
   const tool = tools[front];
   const go = (d: number) => setIndex((i) => (i + d + tools.length) % tools.length);
 
+  // Desktop (768px+) runs with no lens warp so the side cards don't stretch; mobile keeps 0.2
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   return (
     <section
       id="tools"
       className="py-12 md:py-28"
       style={{ background: "var(--background)" }}
     >
-      <div className="max-w-4xl mx-auto px-4 md:px-6 lg:px-8">
+      <div className="px-4 md:px-6 lg:px-8">
+      <div className="max-w-4xl md:max-w-[1100px] mx-auto">
 
         {/* Section header */}
         <motion.div
@@ -145,9 +156,10 @@ export default function TradingStack() {
           </motion.h2>
         </motion.div>
 
-        {/* Carousel stage: full screen width, fixed height so nothing shifts while it loads */}
+        {/* Carousel stage: full screen width on mobile, inside the 1100px container on desktop.
+            Fixed height so nothing shifts while it loads */}
         <div
-          className="relative left-1/2 w-screen -translate-x-1/2 h-[380px] md:h-[520px] overflow-hidden"
+          className="relative left-1/2 w-screen -translate-x-1/2 md:left-0 md:w-full md:translate-x-0 h-[380px] md:h-[520px] overflow-hidden"
           style={{
             maskImage: EDGE_MASK,
             WebkitMaskImage: EDGE_MASK,
@@ -164,7 +176,7 @@ export default function TradingStack() {
             autoplay={false} /* starts and stays on ATAS until the visitor moves it */
             background={STAGE_BG}
             glowFalloff={[1.2, 1.2, 1.2]}
-            warp={0.2}
+            warp={isDesktop ? 0 : 0.2}
             font={SITE_FONT}
             ariaLabel="My trading stack"
             style={{ width: "100%", height: "100%", minHeight: 0, aspectRatio: "auto" }}
@@ -235,6 +247,7 @@ export default function TradingStack() {
           </div>
         </div>
 
+      </div>
       </div>
     </section>
   );
