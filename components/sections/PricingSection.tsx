@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Users, Video, LineChart, MessageCircle, LayoutTemplate } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLive } from "@/lib/use-live";
 
 function BeamBorder({ speed = 4 }: { speed?: number }) {
@@ -184,10 +184,52 @@ const rowVariant = {
 const muted = "var(--muted-foreground)";
 
 /* ══════════════════════════════════════════════════ */
+/* Top of an element in page coordinates, ignoring transforms (the reveal animations
+   shift things by a few px until they have played) */
+function pageTop(el: HTMLElement): number {
+  let y = 0;
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+  return y;
+}
+
+const NAV_CLEARANCE = 76; // same as section[id] scroll-margin-top in globals.css
+
 export default function PricingSection() {
   const [beam, setBeam] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  /* Links to #mentorship (hero button, dock, footer) normally land at the top of this
+     section. On short screens (phones, in-app browsers) that leaves the Apply button
+     below the fold, so scroll just far enough to show the whole price card instead,
+     never pushing the card's top under the floating nav. Big screens are unchanged. */
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.('a[href="#mentorship"]');
+      const section = sectionRef.current;
+      const card = cardRef.current;
+      if (!link || !section || !card) return;
+      const sectionTarget = pageTop(section) - NAV_CLEARANCE;
+      const cardTop = pageTop(card);
+      const cardBottom = cardTop + card.offsetHeight;
+      const vh = window.innerHeight;
+      let target = sectionTarget;
+      if (cardBottom + 16 > sectionTarget + vh) {
+        target = Math.min(cardBottom + 16 - vh, cardTop - NAV_CLEARANCE);
+      }
+      e.preventDefault();
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
+      if (location.hash !== "#mentorship") history.pushState(null, "", "#mentorship");
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       id="mentorship"
       className="py-12 md:py-24 relative overflow-hidden"
       style={{ background: "var(--background)" }}
@@ -238,6 +280,7 @@ export default function PricingSection() {
         {/* 4. Price card */}
         <div className="flex justify-center">
           <motion.div
+            ref={cardRef}
             initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={vp}
@@ -338,10 +381,10 @@ export default function PricingSection() {
 
               <motion.p
                 variants={rowVariant}
-                className="m-t13 whitespace-nowrap"
+                className="m-t13 [text-wrap:balance] md:whitespace-nowrap"
                 style={{ fontSize: "0.8125rem", color: muted, marginTop: "1.25rem", letterSpacing: "-0.01em" }}
               >
-                Book at your time · NY, London or Asia sessions
+                Flexible booking · sessions scheduled around your time zone
               </motion.p>
 
               {/* Apply */}
