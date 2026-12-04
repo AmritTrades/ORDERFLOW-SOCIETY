@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { markIntroDone } from "@/lib/intro";
+import { markIntroDone, markIntroSlideStart } from "@/lib/intro";
 
 /* ─── Film grain data-URI (fractalNoise SVG, tiled, 4% opacity) ── */
 const GRAIN_URI =
@@ -16,18 +16,24 @@ const GRAIN_URI =
 /*
  * The whole intro runs on CSS keyframes, so it starts on the very first paint
  * (it is in the server HTML) and never waits for JavaScript, fonts, images or WebGL.
- * Only opacity and transform are animated, so the browser can run it all on the
- * compositor, smooth even while the page is still loading:
- *   0 – 0.3 s      text fades in (letter-spacing already at its final 0.28em)
- *   0.15 – 0.45 s  hairline grows
- *   0.6 – 1.1 s    whole panel slides up (-100%)   (cubic-bezier 0.76,0,0.24,1)
- * html[data-splash=skip] (set by the inline head script on a repeat visit this
- * session and for reduced motion) hides it before the first paint.
+ * Same animation as the original intro:
+ *   0 – 0.65 s     text blurs in + letter-spacing expands   (0.16,1,0.3,1)
+ *   0.55 – 1.0 s   hairline grows
+ *   1.0 – 1.55 s   whole panel slides up (-100%), transform only   (0.76,0,0.24,1)
+ * It plays on every page load; html[data-splash=skip] (set by the inline head script
+ * for visitors who ask for reduced motion) hides it before the first paint.
  */
 const SPLASH_CSS = `
+/* opacity + blur in their own animation so the compositor can run them even while
+   the main thread is busy loading the page; letter-spacing (a layout property) runs
+   alongside with the exact same timing */
 @keyframes ofs-splash-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from { opacity: 0; filter: blur(14px); }
+  to   { opacity: 1; filter: blur(0px); }
+}
+@keyframes ofs-splash-track {
+  from { letter-spacing: 0.04em; }
+  to   { letter-spacing: 0.28em; }
 }
 @keyframes ofs-splash-line {
   from { opacity: 0; transform: scaleX(0); }
@@ -39,22 +45,24 @@ const SPLASH_CSS = `
 }
 .ofs-splash {
   will-change: transform;
-  animation: ofs-splash-out 0.5s cubic-bezier(0.76, 0, 0.24, 1) 0.6s both;
+  animation: ofs-splash-out 0.55s cubic-bezier(0.76, 0, 0.24, 1) 1s both;
 }
 .ofs-splash-text {
-  letter-spacing: 0.28em;
-  animation: ofs-splash-fade 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation:
+    ofs-splash-fade 0.65s cubic-bezier(0.16, 1, 0.3, 1) both,
+    ofs-splash-track 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .ofs-splash-line {
-  animation: ofs-splash-line 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  animation: ofs-splash-line 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
 }
 html[data-splash=skip] .ofs-splash { display: none; }
 `;
 
-/* The slide-up ends 1.1 s after the panel first paints */
-const END_MS = 1100;
-/* Hard ceiling from the moment JavaScript takes over, in case the animation clock is unavailable */
-const MAX_MS = 1300;
+/* Slide-up starts 1.0 s and ends 1.55 s after the panel first paints */
+const SLIDE_MS = 1000;
+const END_MS = 1550;
+/* Hard ceiling from the moment JavaScript takes over */
+const MAX_MS = 1700;
 
 export default function SplashScreen({ onComplete }: { onComplete: () => void }) {
   /* Stable ref so effects don't need onComplete in their deps */
@@ -80,17 +88,21 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
        started painting; if hydration was already that late, finish right away.
        Even without any JavaScript the panel ends hidden (keyframe sets visibility). */
     let left = MAX_MS;
+    let slideLeft = SLIDE_MS;
     const anim = panel.current?.getAnimations?.().find(
       (a) => (a as CSSAnimation).animationName === "ofs-splash-out"
     );
     if (anim && typeof anim.startTime === "number") {
-      // startTime is on the same clock as performance.now(); the 0.6 s delay comes after it
+      // startTime is on the same clock as performance.now(); the 1 s delay comes after it
       left = Math.min(MAX_MS, anim.startTime + END_MS + 50 - performance.now());
+      slideLeft = anim.startTime + SLIDE_MS - performance.now();
     }
     const t = setTimeout(finish, Math.max(0, left));
-
+    // backup for the animationstart event below
+    const ts = setTimeout(markIntroSlideStart, Math.max(0, Math.min(slideLeft, left)));
     return () => {
       clearTimeout(t);
+      clearTimeout(ts);
       document.body.style.overflow = prev;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -100,6 +112,9 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
     <div
       ref={panel}
       className="ofs-splash"
+      onAnimationStart={(e) => {
+        if (e.animationName === "ofs-splash-out") markIntroSlideStart(); // the hero globe starts now
+      }}
       onAnimationEnd={(e) => {
         if (e.animationName === "ofs-splash-out") finish();
       }}
@@ -131,7 +146,7 @@ export default function SplashScreen({ onComplete }: { onComplete: () => void })
         }}
       />
 
-      {/* ORDERFLOW SOCIETY: fades in, wide tracking, 0.5 px R / B chromatic split */}
+      {/* ORDERFLOW SOCIETY: blur-in, letter-spacing tight to wide, 0.5 px R / B chromatic split */}
       <span
         className="ofs-splash-text"
         style={{

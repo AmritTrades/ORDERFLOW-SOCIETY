@@ -151,7 +151,7 @@ function HeroGeometric({
         className="absolute inset-0 pointer-events-none"
         style={{ x: globeX, y: globeY, scale: globeScale, willChange: "transform", transform: "translateZ(0)", zIndex: 0 }}
       >
-        {go && <GenerativeArtScene />}
+        <GenerativeArtScene />
       </motion.div>
 
       {/* ══ LAYER 1 — directional scrim ══ */}

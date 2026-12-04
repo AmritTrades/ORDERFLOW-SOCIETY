@@ -64,8 +64,8 @@ export const metadata: Metadata = {
   },
 };
 
-// Intro plays once per browser session; reloads skip it (and reduced motion always skips it)
-const SPLASH_GATE = `(function(){var d=document.documentElement,m="play";try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("ofs-intro-seen"))m="skip";else sessionStorage.setItem("ofs-intro-seen","1")}catch(e){}d.setAttribute("data-splash",m)})()`;
+// Intro plays on every page load; only visitors who ask for reduced motion skip it
+const SPLASH_GATE = `(function(){var d=document.documentElement,m="play";try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)m="skip"}catch(e){}d.setAttribute("data-splash",m)})()`;
 
 export default function RootLayout({
   children,
@@ -75,8 +75,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`dark ${inter.variable} ${spaceGrotesk.variable} ${cormorant.variable} ${jetbrainsMono.variable}`}>
       <head>
-        {/* Decide before the first paint whether the intro plays (first load this session)
-            or is skipped (reloads, reduced motion), so it never flashes or waits for JS */}
+        {/* Decide before the first paint whether the intro plays (every load)
+            or is skipped (reduced motion only), so it never flashes or waits for JS */}
         <script dangerouslySetInnerHTML={{ __html: SPLASH_GATE }} />
       </head>
       <body className="antialiased bg-black text-zinc-100 overflow-x-hidden">

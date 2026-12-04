@@ -3,12 +3,28 @@
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
 import { isWebGLSupported } from "@/lib/webgl";
+import { onIntroSlideStart } from "@/lib/intro";
 
 export function GenerativeArtScene() {
   const mountRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<THREE.PointLight | null>(null);
 
+  // The globe starts when the intro begins sliding up (immediately if the intro is
+  // skipped; lib/intro also has a failsafe), never waiting for the intro to finish.
   useEffect(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    const stopWaiting = onIntroSlideStart(() => {
+      if (!cancelled) cleanup = setup();
+    });
+    return () => {
+      cancelled = true;
+      stopWaiting();
+      cleanup?.();
+    };
+  }, []);
+
+  function setup(): (() => void) | undefined {
     const currentMount = mountRef.current;
     if (!currentMount) return;
     if (!isWebGLSupported()) return;
@@ -156,8 +172,10 @@ export function GenerativeArtScene() {
     // Compile the shader off the main thread first (KHR_parallel_shader_compile via
     // compileAsync), then start rendering; a synchronous first compile froze the page for ~1 s
     let disposed = false;
+    let begun = false;
     const begin = () => {
-      if (disposed) return;
+      if (disposed || begun) return;
+      begun = true;
       io.observe(currentMount);
       start();
       // fade the globe in over 0.4 s once its first frame is drawn
@@ -165,7 +183,13 @@ export function GenerativeArtScene() {
         if (!disposed) currentMount.style.opacity = "1";
       });
     };
-    renderer.compileAsync(scene, camera).then(begin, begin);
+    // never let a slow or stuck background compile keep the globe hidden
+    const compileTimeout = window.setTimeout(begin, 800);
+    try {
+      renderer.compileAsync(scene, camera).then(begin, begin);
+    } catch {
+      begin();
+    }
 
     const handleResize = () => {
       camera.aspect = currentMount.clientWidth / currentMount.clientHeight;
@@ -190,6 +214,7 @@ export function GenerativeArtScene() {
 
     return () => {
       disposed = true;
+      window.clearTimeout(compileTimeout);
       stop();
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
@@ -200,7 +225,7 @@ export function GenerativeArtScene() {
       }
       renderer.dispose();
     };
-  }, []);
+  }
 
   return (
     <div
