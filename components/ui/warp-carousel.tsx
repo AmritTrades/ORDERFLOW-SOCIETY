@@ -333,17 +333,25 @@ function meshGrid(mesh: string[] | undefined): [number, number, number][] {
   return out;
 }
 
-function paintMesh(ctx: CanvasRenderingContext2D, w: number, h: number, mesh: string[] | undefined) {
-  const grid = meshGrid(mesh);
-  const img = ctx.createImageData(w, h);
-  const d = img.data;
+/* The mesh gradient is ~2-3 million pixels per card. computeMesh is self-contained (no
+   outer references) so the exact same code can run in a Web Worker, off the main thread;
+   the pixels are byte-identical to painting it inline (same B-spline, same seeded grain). */
+function computeMesh(w: number, h: number, grid: number[]): Uint8ClampedArray {
+  const bs = (t: number, out: number[]) => {
+    const it = 1 - t;
+    out[0] = (it * it * it) / 6;
+    out[1] = (3 * t * t * t - 6 * t * t + 4) / 6;
+    out[2] = (-3 * t * t * t + 3 * t * t + 3 * t + 1) / 6;
+    out[3] = (t * t * t) / 6;
+  };
+  const d = new Uint8ClampedArray(w * h * 4);
   const wx = new Float32Array(w * 4);
   const ix = new Int32Array(w * 4);
   const tmp = [0, 0, 0, 0];
   for (let x = 0; x < w; x++) {
     const u = ((x + 0.5) / w) * 5;
     const i = Math.floor(u);
-    bspline(u - i, tmp);
+    bs(u - i, tmp);
     for (let k = 0; k < 4; k++) {
       wx[x * 4 + k] = tmp[k];
       ix[x * 4 + k] = Math.min(5, Math.max(0, i - 1 + k));
@@ -354,16 +362,16 @@ function paintMesh(ctx: CanvasRenderingContext2D, w: number, h: number, mesh: st
   for (let y = 0; y < h; y++) {
     const v = ((y + 0.5) / h) * 6;
     const j = Math.floor(v);
-    bspline(v - j, tmp);
+    bs(v - j, tmp);
     row.fill(0);
     for (let k = 0; k < 4; k++) {
       const jj = Math.min(6, Math.max(0, j - 1 + k));
       const wy = tmp[k];
       for (let i = 0; i < 6; i++) {
-        const c = grid[jj * 6 + i];
-        row[i * 3] += c[0] * wy;
-        row[i * 3 + 1] += c[1] * wy;
-        row[i * 3 + 2] += c[2] * wy;
+        const c = (jj * 6 + i) * 3;
+        row[i * 3] += grid[c] * wy;
+        row[i * 3 + 1] += grid[c + 1] * wy;
+        row[i * 3 + 2] += grid[c + 2] * wy;
       }
     }
     for (let x = 0; x < w; x++) {
@@ -386,7 +394,63 @@ function paintMesh(ctx: CanvasRenderingContext2D, w: number, h: number, mesh: st
       d[o + 3] = 255;
     }
   }
-  ctx.putImageData(img, 0, 0);
+  return d;
+}
+
+type MeshJob = { w: number; h: number; grid: number[]; done: (d: Uint8ClampedArray) => void };
+let meshWorker: Worker | null | undefined;
+const meshJobs = new Map<number, MeshJob>();
+let meshJobId = 0;
+
+function getMeshWorker(): Worker | null {
+  if (meshWorker !== undefined) return meshWorker;
+  try {
+    const src =
+      "var computeMesh=" + computeMesh.toString() + ";" +
+      "self.onmessage=function(e){var m=e.data;var d=computeMesh(m.w,m.h,m.grid);self.postMessage({id:m.id,d:d},[d.buffer]);};";
+    meshWorker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    meshWorker.onmessage = (e: MessageEvent<{ id: number; d: Uint8ClampedArray }>) => {
+      const job = meshJobs.get(e.data.id);
+      meshJobs.delete(e.data.id);
+      job?.done(e.data.d);
+    };
+    meshWorker.onerror = () => {
+      // worker unavailable (CSP, old browser): finish the queued jobs inline
+      meshWorker = null;
+      meshJobs.forEach((j) => j.done(computeMesh(j.w, j.h, j.grid)));
+      meshJobs.clear();
+    };
+  } catch {
+    meshWorker = null;
+  }
+  return meshWorker;
+}
+
+/* Cached per mesh + size, so repaints (fonts or logos arriving) only redraw the text */
+const meshCache = new Map<string, Promise<Uint8ClampedArray>>();
+
+function meshPixels(w: number, h: number, mesh: string[] | undefined): Promise<Uint8ClampedArray> {
+  const grid = meshGrid(mesh).flat();
+  const key = grid.join(",") + "|" + w + "x" + h;
+  let p = meshCache.get(key);
+  if (!p) {
+    const wk = getMeshWorker();
+    p = wk
+      ? new Promise<Uint8ClampedArray>((done) => {
+          const id = ++meshJobId;
+          meshJobs.set(id, { w, h, grid, done });
+          wk.postMessage({ id, w, h, grid });
+        })
+      : Promise.resolve(computeMesh(w, h, grid));
+    meshCache.set(key, p);
+    if (meshCache.size > 24) meshCache.delete(meshCache.keys().next().value as string);
+  }
+  return p;
+}
+
+function paintMesh(ctx: CanvasRenderingContext2D, w: number, h: number, mesh: string[] | undefined, pixels?: Uint8ClampedArray) {
+  const d = pixels && pixels.length === w * h * 4 ? pixels : computeMesh(w, h, meshGrid(mesh).flat());
+  ctx.putImageData(new ImageData(d as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0);
 }
 
 function fontStr(weight: number, px: number, family: string) {
@@ -418,6 +482,7 @@ function paintCard(
   family: string,
   sizes: TextSizes = DEFAULT_SIZES,
   logo: HTMLImageElement | null = null,
+  meshData?: Uint8ClampedArray,
 ) {
   const w = cv.width;
   const h = cv.height;
@@ -426,7 +491,7 @@ function paintCard(
   const k = w / CW;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  paintMesh(ctx, w, h, card.mesh);
+  paintMesh(ctx, w, h, card.mesh, meshData);
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.textBaseline = "alphabetic";
   const white: [number, number, number] = [255, 255, 255];
@@ -1282,21 +1347,32 @@ export function WarpCarousel({
         }, 1500)
       : 0;
 
+    // Mesh pixels come from the worker (cached); text and logos are then drawn on top here.
+    let pendingW = 0;
     const paintAll = (w: number) => {
-      const painted = new Map<WarpCard, HTMLCanvasElement>();
-      cardCanvases = list.map((card) => {
-        const done = painted.get(card);
-        if (done) return done;
-        const cv = document.createElement("canvas");
-        cv.width = w;
-        cv.height = Math.round((w * CH) / CW);
-        const img = card.logo ? logoImgs.get(card.logo) ?? null : null;
-        paintCard(cv, card, font, { title: titleSize, footer: footerSize, value: valueSize }, img);
-        painted.set(card, cv);
-        return cv;
+      pendingW = w;
+      const h = Math.round((w * CH) / CW);
+      const uniq = Array.from(new Set(list));
+      Promise.all(uniq.map((card) => meshPixels(w, h, card.mesh))).then((meshes) => {
+        if (disposed || pendingW !== w) return;
+        pendingW = 0;
+        const meshOf = new Map(uniq.map((card, i) => [card, meshes[i]]));
+        const painted = new Map<WarpCard, HTMLCanvasElement>();
+        cardCanvases = list.map((card) => {
+          const done = painted.get(card);
+          if (done) return done;
+          const cv = document.createElement("canvas");
+          cv.width = w;
+          cv.height = h;
+          const img = card.logo ? logoImgs.get(card.logo) ?? null : null;
+          paintCard(cv, card, font, { title: titleSize, footer: footerSize, value: valueSize }, img, meshOf.get(card));
+          painted.set(card, cv);
+          return cv;
+        });
+        texW = w;
+        if (gls) uploadCards(gls, cardCanvases);
+        draw(performance.now() / 1000);
       });
-      texW = w;
-      if (gls) uploadCards(gls, cardCanvases);
     };
 
     let W = 0;
@@ -1313,7 +1389,7 @@ export function WarpCarousel({
       // the 720 unit stage fills the width; short, wide boxes shrink it so the cards always fit the height
       unit = Math.min(W / 720, H / 440);
       const want = Math.min(1536, Math.max(1024, Math.round(CW * unit * 2)));
-      if (logosReady && want !== texW) paintAll(want);
+      if (logosReady && want !== texW && want !== pendingW) paintAll(want);
     };
 
     const poseSet = (P: number) => {

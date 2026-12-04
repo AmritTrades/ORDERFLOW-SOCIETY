@@ -1,6 +1,8 @@
 "use client";
 
 import type React from "react";
+import { useRef } from "react";
+import { useLive } from "@/lib/use-live";
 
 interface ShinyButtonProps {
   children: React.ReactNode;
@@ -28,6 +30,13 @@ export function ShinyButton({
     variant === "cyan" ? "#22D3EE" : variant === "emerald" ? "#34D399" : "#34D399";
 
   const content = <span>{children}</span>;
+
+  /* The border/shimmer/breathe loops animate CSS custom properties, which the browser
+     recomputes and repaints on the main thread every frame. Pause them (they keep their
+     position and resume exactly where they were) while the button is off screen. */
+  const ref = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
+  const live = useLive(ref);
+  const cls = `shiny-cta ${live ? "" : "shiny-cta--idle "}${className}`;
 
   return (
     <>
@@ -202,6 +211,13 @@ export function ShinyButton({
           opacity: 1;
         }
 
+        .shiny-cta--idle,
+        .shiny-cta--idle::before,
+        .shiny-cta--idle::after,
+        .shiny-cta--idle span::before {
+          animation-play-state: paused !important;
+        }
+
         @keyframes gradient-angle {
           to {
             --gradient-angle: 360deg;
@@ -227,16 +243,17 @@ export function ShinyButton({
 
       {href ? (
         <a
+          ref={ref}
           href={href}
           target={target}
           rel={rel}
-          className={`shiny-cta ${className}`}
+          className={cls}
           onClick={onClick}
         >
           {content}
         </a>
       ) : (
-        <button className={`shiny-cta ${className}`} onClick={onClick}>
+        <button ref={ref} className={cls} onClick={onClick}>
           {content}
         </button>
       )}

@@ -412,6 +412,9 @@ function HeroGeometric({
           <div className="flex items-center gap-2">
             <span className="relative flex h-1.5 w-1.5 flex-shrink-0">
               <motion.span
+                // remount on pause/resume: framer kept this scale+opacity loop running after
+                // the target switched, so it never stopped off screen; resting state = first keyframe
+                key={live ? "ping-on" : "ping-off"}
                 className="absolute inline-flex h-full w-full rounded-full bg-emerald-500"
                 animate={live ? { scale: [1, 2.8, 1], opacity: [0.8, 0, 0.8] } : { scale: 1, opacity: 0.8 }}
                 transition={live ? { duration: 2, repeat: Infinity, ease: "easeInOut" } : STILL}

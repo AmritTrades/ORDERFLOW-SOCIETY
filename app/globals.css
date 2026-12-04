@@ -251,13 +251,17 @@ body {
   .m-review { width: 85vw !important; padding: 20px !important; }
   .m-fit { font-size: 15px !important; line-height: 1.4 !important; }
   /* mentorship card (phones) */
-  .m-h30 { font-size: 28px !important; line-height: 1.1 !important; }
-  .m-price { font-size: 44px !important; }
-  .m-t17 { font-size: 16px !important; }
-  .m-mcard { padding: 18px !important; }
+  .m-h30 { font-size: 26px !important; line-height: 1.1 !important; }
+  .m-lbl12 { font-size: 12px !important; }
+  .m-price { font-size: 38px !important; }
+  .m-t17 { font-size: 15px !important; }
+  .m-split { font-size: 13px !important; }
+  .m-t12 { font-size: 12px !important; }
+  .m-mt14 { margin-top: 14px !important; }
+  .m-mcard { padding: 16px !important; }
   .m-pill { padding: 8px 14px !important; }
-  .m-btn  { height: 50px; padding-top: 0 !important; padding-bottom: 0 !important; font-size: 16px !important; line-height: 26px !important; }
-  .m-t16 { font-size: 16px !important; }
+  .m-btn  { height: 48px; padding-top: 0 !important; padding-bottom: 0 !important; font-size: 16px !important; line-height: 26px !important; }
+  .m-t16 { font-size: 15px !important; }
   .m-t14 { font-size: 14px !important; }
   .m-t13 { font-size: 13px !important; }
   .m-clamp {
@@ -268,7 +272,7 @@ body {
   }
   /* anchor jumps (#mentorship, #tools…) land below the floating navbar */
   section[id] { scroll-margin-top: 76px; }
-  /* #mentorship: label lands ~110px from the top (48px section padding + 62px),
-     fully clear of the floating navbar; the click handler in PricingSection matches it */
-  #mentorship { scroll-margin-top: 62px; }
+  /* #mentorship: label lands ~84px from the top (48px section padding + 36px), ~16px
+     below the floating navbar; the click handler in PricingSection matches it */
+  #mentorship { scroll-margin-top: 36px; }
 }
