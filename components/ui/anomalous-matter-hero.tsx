@@ -160,6 +160,10 @@ export function GenerativeArtScene() {
       if (disposed) return;
       io.observe(currentMount);
       start();
+      // fade the globe in over 0.4 s once its first frame is drawn
+      requestAnimationFrame(() => {
+        if (!disposed) currentMount.style.opacity = "1";
+      });
     };
     renderer.compileAsync(scene, camera).then(begin, begin);
 
@@ -198,5 +202,11 @@ export function GenerativeArtScene() {
     };
   }, []);
 
-  return <div ref={mountRef} className="absolute inset-0 w-full h-full z-0" />;
+  return (
+    <div
+      ref={mountRef}
+      className="absolute inset-0 w-full h-full z-0"
+      style={{ opacity: 0, transition: "opacity 0.4s ease" }}
+    />
+  );
 }

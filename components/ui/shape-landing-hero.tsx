@@ -20,6 +20,7 @@ const GenerativeArtScene = dynamic(
   { ssr: false, loading: () => <div className="absolute inset-0 w-full h-full z-0" /> }
 );
 import { useLive } from "@/lib/use-live";
+import { useIntroDone } from "@/lib/intro";
 import { ShinyButton } from "@/components/ui/shiny-button";
 
 /* ─── design tokens ─── */
@@ -90,9 +91,12 @@ function HeroGeometric({
 
   /* endless loops below run only while the hero is on screen and the tab is visible;
      when paused they rest on their first keyframe, so resuming has no visible jump */
-  const live = useLive(heroRef);
+  /* go: the intro has finished. The entrance, the loops, the ticker and the WebGL globe
+     all wait for it so nothing competes with the intro's slide-up. */
+  const go = useIntroDone();
+  const live = useLive(heroRef) && go;
   const pausedOnce = useRef(false);
-  if (!live) pausedOnce.current = true;
+  if (!live && go) pausedOnce.current = true;
   const STILL = { duration: 0 } as const;
 
   /* ── mouse: raw pixel coords + normalised -1..1 ── */
@@ -147,7 +151,7 @@ function HeroGeometric({
         className="absolute inset-0 pointer-events-none"
         style={{ x: globeX, y: globeY, scale: globeScale, willChange: "transform", transform: "translateZ(0)", zIndex: 0 }}
       >
-        <GenerativeArtScene />
+        {go && <GenerativeArtScene />}
       </motion.div>
 
       {/* ══ LAYER 1 — directional scrim ══ */}
@@ -220,7 +224,7 @@ function HeroGeometric({
         {/* Badge */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={go ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
           transition={{ duration: 0.5, delay: 0.06, ease: EASE }}
           className="flex items-center gap-2.5 mb-6 md:mb-10"
         >
@@ -256,7 +260,7 @@ function HeroGeometric({
               {/* "Master the" */}
               <motion.span
                 initial="hidden"
-                animate="visible"
+                animate={go ? "visible" : "hidden"}
                 variants={L1}
                 style={{ display: "block", fontWeight: 300, color: "rgba(var(--foreground-rgb),0.36)" }}
               >
@@ -273,7 +277,7 @@ function HeroGeometric({
               {/* "Order Flow" — single unbreakable unit, never wraps */}
               <motion.span
                 initial="hidden"
-                animate="visible"
+                animate={go ? "visible" : "hidden"}
                 variants={L2}
                 className="whitespace-nowrap"
                 style={{ display: "block" }}
@@ -287,7 +291,7 @@ function HeroGeometric({
               <span style={{ display: "block", paddingBottom: "0.2em" }}>
                 <motion.span
                   initial={{ y: "30%", opacity: 0 }}
-                  animate={{
+                  animate={!go ? { y: "30%", opacity: 0 } : {
                     y: "0%",
                     opacity: 1,
                     textShadow: live
@@ -317,7 +321,7 @@ function HeroGeometric({
         {/* Hairline */}
         <motion.div
           initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 1 }}
+          animate={go ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
           transition={{ duration: 0.5, delay: 0.56, ease: EASE }}
           className="w-20 h-px mb-6 md:mb-8 origin-left"
           style={{ background: "rgba(var(--foreground-rgb),0.11)" }}
@@ -326,7 +330,7 @@ function HeroGeometric({
         {/* Subtitle */}
         <motion.p
           initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={go ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
           transition={{ duration: 0.8, delay: 0.66, ease: EASE }}
           className="m-sub mb-7 md:mb-[2.75rem]"
           style={{ fontSize: "1.05rem", color: "rgba(var(--foreground-rgb),0.46)", lineHeight: 1.8, maxWidth: "30rem", letterSpacing: "-0.01em" }}
@@ -337,7 +341,7 @@ function HeroGeometric({
         {/* ══ CTA CLUSTER ══ */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={go ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.8, delay: 0.82, ease: EASE }}
           style={{ y: ctaY, willChange: "transform" }}
         >
@@ -387,7 +391,7 @@ function HeroGeometric({
         {/* ══ SOCIAL PROOF ══ */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={go ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
           transition={{ duration: 0.8, delay: 1.12, ease: EASE }}
           className="flex items-center gap-3 mt-8 md:mt-12"
         >
@@ -426,7 +430,7 @@ function HeroGeometric({
       {/* ══ INFINITE TRADING TAPE — compositor-thread CSS ══ */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        animate={{ opacity: go ? 1 : 0 }}
         transition={{ delay: 1.3, duration: 1 }}
         className="absolute left-0 right-0 overflow-hidden pointer-events-none"
         style={{

@@ -4,6 +4,7 @@
 // 140+ more hand-made React components at https://studios.lou15.com/?ref=21st-code
 
 import * as React from "react";
+import { onIntroDone } from "@/lib/intro";
 
 /** The small graphic under each numeral. */
 export type WarpCardDetail = "slider" | "ring" | "wave" | "cross" | "none";
@@ -1147,8 +1148,8 @@ export function WarpCarousel({
   }, [warp]);
 
   // WebGL setup (shader compile + card painting) is the heaviest work on the page. It waits
-  // until the carousel is near the viewport AND the intro (first ~1.6 s) is over and the
-  // browser is idle, so it never freezes the intro or the hero entrance.
+  // until the carousel is near the viewport AND the intro has finished and the browser is
+  // idle, so it never competes with the intro's slide-up or the hero entrance.
   const [armed, setArmed] = React.useState(false);
   React.useEffect(() => {
     const el = wrapRef.current;
@@ -1163,14 +1164,14 @@ export function WarpCarousel({
     type IdleWin = Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const w = window as IdleWin;
     let idleId = 0;
-    const settleTimer = window.setTimeout(() => {
+    const stopWaiting = onIntroDone(() => {
       const go = () => {
         settled = true;
         tryArm();
       };
       if (w.requestIdleCallback) idleId = w.requestIdleCallback(go, { timeout: 500 });
       else go();
-    }, Math.max(0, 1700 - performance.now()));
+    });
     let io: IntersectionObserver | null = null;
     if (!el || typeof IntersectionObserver === "undefined") near = true;
     else {
@@ -1187,7 +1188,7 @@ export function WarpCarousel({
       io.observe(el);
     }
     return () => {
-      window.clearTimeout(settleTimer);
+      stopWaiting();
       if (idleId && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
       io?.disconnect();
     };
