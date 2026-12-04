@@ -59,7 +59,7 @@ function ScarcityBadge() {
       <motion.span
         animate={{ scale: live ? [1, 1.025, 1] : 1 }}
         transition={live ? { duration: 3.2, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
-        className="inline-flex items-center gap-2 relative overflow-hidden"
+        className="m-pill inline-flex items-center gap-2 relative overflow-hidden"
         style={{
           borderRadius: "9999px",
           padding: "10px 18px",
@@ -86,12 +86,12 @@ function ScarcityBadge() {
         />
         <Users
           width={16} height={16}
-          className="relative z-10 flex-shrink-0"
+          className="relative z-10 flex-shrink-0 h-[14px] w-[14px] md:h-4 md:w-4"
           style={{ color: "#f5c842" }}
           strokeWidth={2.5}
         />
         <span
-          className="relative z-10 whitespace-nowrap text-[12px] md:text-[14px] tracking-[0.04em] md:tracking-[0.14em] font-semibold uppercase"
+          className="relative z-10 whitespace-nowrap text-[11px] md:text-[14px] tracking-[0.04em] md:tracking-[0.14em] font-semibold uppercase"
           style={{
             fontFamily: '"SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace',
             color: "#f5c842",
@@ -193,16 +193,16 @@ function pageTop(el: HTMLElement): number {
 }
 
 const NAV_CLEARANCE = 76; // same as section[id] scroll-margin-top in globals.css
+const MOBILE_LABEL_TOP = 110; // phones: label lands this far below the top (navbar ends ~62px)
 
 export default function PricingSection() {
   const [beam, setBeam] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  /* Links to #mentorship (hero button, dock, footer) normally land at the top of this
-     section. On short screens (phones, in-app browsers) that leaves the Apply button
-     below the fold, so scroll just far enough to show the whole price card instead,
-     never pushing the card's top under the floating nav. Big screens are unchanged. */
+  /* Links to #mentorship (hero button, navbar, footer). Phones: the label and heading
+     always land fully below the floating navbar. Desktop: top of the section, or far
+     enough to show the whole price card on short windows. */
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -210,13 +210,21 @@ export default function PricingSection() {
       const section = sectionRef.current;
       const card = cardRef.current;
       if (!link || !section || !card) return;
-      const sectionTarget = pageTop(section) - NAV_CLEARANCE;
-      const cardTop = pageTop(card);
-      const cardBottom = cardTop + card.offsetHeight;
-      const vh = window.innerHeight;
-      let target = sectionTarget;
-      if (cardBottom + 16 > sectionTarget + vh) {
-        target = Math.min(cardBottom + 16 - vh, cardTop - NAV_CLEARANCE);
+      let target: number;
+      const label = section.querySelector<HTMLElement>(".section-label");
+      if (window.innerWidth < 768 && label) {
+        // phones: the "Apply for mentorship" label lands ~110px from the top, so the
+        // label and heading are always fully clear of the floating navbar
+        target = pageTop(label) - MOBILE_LABEL_TOP;
+      } else {
+        const sectionTarget = pageTop(section) - NAV_CLEARANCE;
+        const cardTop = pageTop(card);
+        const cardBottom = cardTop + card.offsetHeight;
+        const vh = window.innerHeight;
+        target = sectionTarget;
+        if (cardBottom + 16 > sectionTarget + vh) {
+          target = Math.min(cardBottom + 16 - vh, cardTop - NAV_CLEARANCE);
+        }
       }
       e.preventDefault();
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -291,7 +299,7 @@ export default function PricingSection() {
             }}
             onHoverStart={() => setBeam(true)}
             onHoverEnd={() => setBeam(false)}
-            className="relative overflow-hidden m-card"
+            className="relative overflow-hidden m-mcard"
             style={{
               width: "100%",
               maxWidth: "35rem",
@@ -354,18 +362,18 @@ export default function PricingSection() {
               />
 
               {/* What you get: list on phones, 2 x 2 on desktop */}
-              <motion.ul variants={rowVariant} className="grid grid-cols-1 md:grid-cols-2 gap-[14px] md:gap-x-5 md:gap-y-4">
+              <motion.ul variants={rowVariant} className="grid grid-cols-1 md:grid-cols-2 gap-[12px] md:gap-x-5 md:gap-y-4">
                 {points.map(({ icon: Icon, title, sub }) => (
                   <li key={title} className="flex items-start gap-3">
                     <span
                       aria-hidden
-                      className="grid h-[38px] w-[38px] md:h-8 md:w-8 flex-shrink-0 place-items-center rounded-lg"
+                      className="grid h-[36px] w-[36px] md:h-8 md:w-8 flex-shrink-0 place-items-center rounded-lg"
                       style={{
                         background: "rgba(var(--foreground-rgb),0.05)",
                         border: "1px solid var(--border-bright)",
                       }}
                     >
-                      <Icon className="h-[18px] w-[18px] md:h-4 md:w-4" strokeWidth={1.75} style={{ color: "rgba(var(--foreground-rgb),0.8)" }} />
+                      <Icon className="h-[17px] w-[17px] md:h-4 md:w-4" strokeWidth={1.75} style={{ color: "rgba(var(--foreground-rgb),0.8)" }} />
                     </span>
                     <span className="flex flex-col">
                       <span className="m-t16" style={{ fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, color: "var(--foreground)" }}>
@@ -381,10 +389,11 @@ export default function PricingSection() {
 
               <motion.p
                 variants={rowVariant}
-                className="m-t13 [text-wrap:balance] md:whitespace-nowrap"
+                className="m-t13 whitespace-nowrap"
                 style={{ fontSize: "0.8125rem", color: muted, marginTop: "1.25rem", letterSpacing: "-0.01em" }}
               >
-                Flexible booking · sessions scheduled around your time zone
+                <span className="md:hidden">Flexible booking, any time zone</span>
+                <span className="hidden md:inline">Flexible booking · sessions scheduled around your time zone</span>
               </motion.p>
 
               {/* Apply */}
