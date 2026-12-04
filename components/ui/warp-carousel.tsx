@@ -831,29 +831,48 @@ interface GLState {
   texW: number;
 }
 
-function createGL(canvas: HTMLCanvasElement): GLState | null {
+/* Shader compile + link is slow on some GPUs/drivers (well over a second with ANGLE on
+   Windows). startGL only queues it; with KHR_parallel_shader_compile the driver compiles
+   on another thread and glReady() can be polled without blocking. finishGL then reads
+   the result. Without the extension this is exactly the old synchronous path. */
+interface GLPending {
+  gl: WebGL2RenderingContext;
+  prog: WebGLProgram;
+  vs: WebGLShader;
+  fs: WebGLShader;
+  doneFlag: number | null;
+}
+
+function startGL(canvas: HTMLCanvasElement): GLPending | null {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
   if (!gl) return null;
+  const par = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
   const sh = (type: number, src: string) => {
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.warn(gl.getShaderInfoLog(s));
-      return null;
-    }
     return s;
   };
   const vs = sh(gl.VERTEX_SHADER, VERT);
   const fs = sh(gl.FRAGMENT_SHADER, FRAG);
-  if (!vs || !fs) return null;
   const prog = gl.createProgram()!;
   gl.attachShader(prog, vs);
   gl.attachShader(prog, fs);
   gl.bindAttribLocation(prog, 0, "aPos");
   gl.linkProgram(prog);
+  return { gl, prog, vs, fs, doneFlag: par ? par.COMPLETION_STATUS_KHR : null };
+}
+
+function glReady(p: GLPending): boolean {
+  return p.doneFlag === null || !!p.gl.getProgramParameter(p.prog, p.doneFlag);
+}
+
+function finishGL(p: GLPending): GLState | null {
+  const { gl, prog, vs, fs } = p;
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    console.warn(gl.getProgramInfoLog(prog));
+    if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(vs));
+    else if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(fs));
+    else console.warn(gl.getProgramInfoLog(prog));
     return null;
   }
   const buf = gl.createBuffer();
@@ -867,6 +886,11 @@ function createGL(canvas: HTMLCanvasElement): GLState | null {
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
   (tex as unknown as { aniso: unknown }).aniso = aniso;
   return { gl, prog, tex, loc, layers: 0, texW: 0 };
+}
+
+function createGL(canvas: HTMLCanvasElement): GLState | null {
+  const p = startGL(canvas);
+  return p ? finishGL(p) : null;
 }
 
 function uploadCards(st: GLState, canvases: HTMLCanvasElement[]) {
@@ -1115,6 +1139,60 @@ export function WarpCarousel({
   props.current = { onIndexChange, onFrontChange, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
 
+  // warp is read each frame from a ref, so changing it just redraws instead of rebuilding WebGL
+  const warpRef = React.useRef(warp);
+  warpRef.current = warp;
+  React.useEffect(() => {
+    handles.current.draw();
+  }, [warp]);
+
+  // WebGL setup (shader compile + card painting) is the heaviest work on the page. It waits
+  // until the carousel is near the viewport AND the intro (first ~1.6 s) is over and the
+  // browser is idle, so it never freezes the intro or the hero entrance.
+  const [armed, setArmed] = React.useState(false);
+  React.useEffect(() => {
+    const el = wrapRef.current;
+    let near = false;
+    let settled = false;
+    let done = false;
+    const tryArm = () => {
+      if (done || !near || !settled) return;
+      done = true;
+      setArmed(true);
+    };
+    type IdleWin = Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const w = window as IdleWin;
+    let idleId = 0;
+    const settleTimer = window.setTimeout(() => {
+      const go = () => {
+        settled = true;
+        tryArm();
+      };
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(go, { timeout: 500 });
+      else go();
+    }, Math.max(0, 1700 - performance.now()));
+    let io: IntersectionObserver | null = null;
+    if (!el || typeof IntersectionObserver === "undefined") near = true;
+    else {
+      io = new IntersectionObserver(
+        (ents) => {
+          if (ents.some((e) => e.isIntersecting)) {
+            near = true;
+            io?.disconnect();
+            tryArm();
+          }
+        },
+        { rootMargin: "800px 0px" }
+      );
+      io.observe(el);
+    }
+    return () => {
+      window.clearTimeout(settleTimer);
+      if (idleId && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
+      io?.disconnect();
+    };
+  }, []);
+
   const lastIndex = React.useRef(current);
   const request = React.useCallback((next: number) => {
     const p = props.current;
@@ -1153,10 +1231,12 @@ export function WarpCarousel({
   React.useEffect(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
-    if (!wrap || !canvas) return;
-    let gls: GLState | null = createGL(canvas);
+    if (!armed || !wrap || !canvas) return;
+    // GL is queued here and picked up by pollGL below once the shaders are compiled
+    let gls: GLState | null = null;
+    const pendingGL = startGL(canvas);
     let ctx2d: CanvasRenderingContext2D | null = null;
-    if (!gls) ctx2d = canvas.getContext("2d");
+    if (!pendingGL) ctx2d = canvas.getContext("2d");
     let cardCanvases: HTMLCanvasElement[] = [];
     let texW = 0;
     let raf = 0;
@@ -1223,7 +1303,8 @@ export function WarpCarousel({
     let unit = 1;
     const resize = () => {
       const r = wrap.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // pixel ratio capped at 1.5, backing store capped at 3840 px wide
+      const dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 1.5, 3840 / Math.max(1, r.width)));
       W = Math.max(2, Math.round(r.width * dpr));
       H = Math.max(2, Math.round(r.height * dpr));
       if (canvas.width !== W) canvas.width = W;
@@ -1322,7 +1403,7 @@ export function WarpCarousel({
         gl.uniform3fv(loc.uGlowCol, glowArr);
         gl.uniform3fv(loc.uGlowShape, shapeArr);
         gl.uniform3f(loc.uBg, bg[0] / 255, bg[1] / 255, bg[2] / 255);
-        gl.uniform1f(loc.uWarp, Math.max(0, Math.min(1, warp)));
+        gl.uniform1f(loc.uWarp, Math.max(0, Math.min(1, warpRef.current)));
         gl.uniform1f(loc.uMix, mix);
         gl.uniform3f(loc.uGlowExp, glowExp[0], glowExp[1], glowExp[2]);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1427,8 +1508,25 @@ export function WarpCarousel({
 
     draw(t0);
     kick();
+
+    let glPoll = 0;
+    const pollGL = () => {
+      glPoll = 0;
+      if (disposed || !pendingGL || lost) return;
+      if (!glReady(pendingGL)) {
+        glPoll = window.setTimeout(pollGL, 16);
+        return;
+      }
+      gls = finishGL(pendingGL);
+      if (gls && cardCanvases.length) uploadCards(gls, cardCanvases);
+      draw(performance.now() / 1000);
+      kick();
+    };
+    if (pendingGL) glPoll = window.setTimeout(pollGL, 0);
+
     return () => {
       disposed = true;
+      if (glPoll) window.clearTimeout(glPoll);
       if (logoWait) window.clearTimeout(logoWait);
       logoImgs.forEach((img) => {
         img.onload = null;
@@ -1447,7 +1545,7 @@ export function WarpCarousel({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [list, background, glow, warp, font, N, titleSize, footerSize, valueSize, gfR, gfG, gfB]);
+  }, [armed, list, background, glow, font, N, titleSize, footerSize, valueSize, gfR, gfG, gfB]);
 
   React.useEffect(() => {
     if (seconds !== undefined) handles.current.draw();

@@ -2,14 +2,19 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Users, Video, LineChart, MessageCircle, LayoutTemplate } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useLive } from "@/lib/use-live";
 
 function BeamBorder({ speed = 4 }: { speed?: number }) {
+  // spins only while on screen and the tab is visible; rests at 0deg (its start) otherwise
+  const ref = useRef<HTMLDivElement>(null);
+  const live = useLive(ref);
   return (
     <motion.div
+      ref={ref}
       aria-hidden
-      animate={{ rotate: 360 }}
-      transition={{ duration: speed, repeat: Infinity, ease: "linear" }}
+      animate={{ rotate: live ? 360 : 0 }}
+      transition={live ? { duration: speed, repeat: Infinity, ease: "linear" } : { duration: 0 }}
       style={{
         position: "absolute",
         inset: 0,
@@ -40,8 +45,11 @@ const APPLICATION_URL = "https://forms.gle/RC7TY65MEQDLE6Tp9";
 
 /* ── Scarcity badge with subtle pulse ── */
 function ScarcityBadge() {
+  const ref = useRef<HTMLDivElement>(null);
+  const live = useLive(ref);
   return (
     <motion.div
+      ref={ref}
       initial={{ opacity: 0, y: 12, scale: 0.95 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={vp}
@@ -49,8 +57,8 @@ function ScarcityBadge() {
       className="flex justify-center mb-6 md:mb-10"
     >
       <motion.span
-        animate={{ scale: [1, 1.025, 1] }}
-        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+        animate={{ scale: live ? [1, 1.025, 1] : 1 }}
+        transition={live ? { duration: 3.2, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
         className="inline-flex items-center gap-2 relative overflow-hidden"
         style={{
           borderRadius: "9999px",

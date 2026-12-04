@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useLayoutEffect, useState } from "react";
-import { motion, useMotionValue, useAnimationFrame } from "framer-motion";
+import { useEffect, useRef, useLayoutEffect, useState } from "react";
+import { motion, useMotionValue } from "framer-motion";
+import { useLive } from "@/lib/use-live";
 import { Quote } from "lucide-react";
 import { useIsDark } from "@/lib/use-is-dark";
 
@@ -250,17 +251,32 @@ function MarqueeTrack({
     if (direction === "right") x.set(-setWidth.current);
   }, [direction, x]);
 
-  useAnimationFrame((_, delta) => {
-    if (paused.current || setWidth.current === 0) return;
-    const sign = direction === "left" ? -1 : 1;
-    let next = x.get() + (sign * speed * delta) / 1000;
-    if (next <= -setWidth.current) next += setWidth.current;
-    if (next >= 0)                  next -= setWidth.current;
-    x.set(next);
-  });
+  // Frame loop runs only while this row is on screen and the tab is visible
+  const rowRef = useRef<HTMLDivElement>(null);
+  const live   = useLive(rowRef);
+  useEffect(() => {
+    if (!live) return;
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      const delta = last ? Math.min(now - last, 100) : 0;
+      last = now;
+      if (!paused.current && setWidth.current !== 0) {
+        const sign = direction === "left" ? -1 : 1;
+        let next = x.get() + (sign * speed * delta) / 1000;
+        if (next <= -setWidth.current) next += setWidth.current;
+        if (next >= 0)                  next -= setWidth.current;
+        x.set(next);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [live, direction, speed, x]);
 
   return (
     <div
+      ref={rowRef}
       className="overflow-hidden"
       style={{ paddingBlock: "10px" }}
       onMouseEnter={() => { paused.current = true;  }}

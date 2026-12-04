@@ -64,13 +64,20 @@ export const metadata: Metadata = {
   },
 };
 
+const SPLASH_GATE = `(function(){var d=document.documentElement,m="play";try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("ofs-splash-seen"))m="skip";else sessionStorage.setItem("ofs-splash-seen","1")}catch(e){}d.setAttribute("data-splash",m)})()`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`dark ${inter.variable} ${spaceGrotesk.variable} ${cormorant.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${inter.variable} ${spaceGrotesk.variable} ${cormorant.variable} ${jetbrainsMono.variable}`}>
+      <head>
+        {/* Decide before the first paint whether the intro plays (first visit this session)
+            or is skipped (repeat visit, reduced motion), so it never flashes or waits for JS */}
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_GATE }} />
+      </head>
       <body className="antialiased bg-black text-zinc-100 overflow-x-hidden">
         {children}
       </body>

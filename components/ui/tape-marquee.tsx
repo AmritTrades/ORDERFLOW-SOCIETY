@@ -1,5 +1,8 @@
 "use client";
 
+import { useRef } from "react";
+import { useLive } from "@/lib/use-live";
+
 const TAPE: Array<{
   instrument: string;
   price: string;
@@ -74,8 +77,12 @@ function TapeItem({ instrument, price, size, side, label, value }: typeof TAPE[0
 }
 
 export default function TapeMarquee() {
+  // CSS loop is paused (keeps its position) while off screen or the tab is hidden
+  const ref = useRef<HTMLDivElement>(null);
+  const live = useLive(ref);
   return (
     <div
+      ref={ref}
       style={{
         background: "var(--background)",
         overflow: "hidden",
@@ -110,6 +117,7 @@ export default function TapeMarquee() {
           display: "flex",
           width: "max-content",
           animation: "tape-scroll 38s linear infinite",
+          animationPlayState: live ? "running" : "paused",
           willChange: "transform",
         }}
       >

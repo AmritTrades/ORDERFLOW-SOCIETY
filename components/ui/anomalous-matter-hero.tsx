@@ -28,8 +28,12 @@ export function GenerativeArtScene() {
     } catch {
       return;
     }
+    // Pixel ratio capped at 1.5, and the backing store at 3840 px wide so very wide
+    // monitors don't render a giant canvas every frame
+    const fitPixelRatio = () =>
+      Math.max(0.5, Math.min(window.devicePixelRatio || 1, 1.5, 3840 / Math.max(1, currentMount.clientWidth)));
+    renderer.setPixelRatio(fitPixelRatio());
     renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     currentMount.appendChild(renderer.domElement);
 
     const geometry = new THREE.IcosahedronGeometry(1.2, 4);
@@ -126,7 +130,9 @@ export function GenerativeArtScene() {
     lightRef.current = pointLight;
     scene.add(pointLight);
 
-    let frameId: number;
+    // Render loop runs only while the hero is on screen and the tab is visible
+    let frameId = 0;
+    let inView = true;
     const animate = (t: number) => {
       material.uniforms.time.value = t * 0.0003;
       mesh.rotation.y += 0.0005;
@@ -134,11 +140,33 @@ export function GenerativeArtScene() {
       renderer.render(scene, camera);
       frameId = requestAnimationFrame(animate);
     };
-    frameId = requestAnimationFrame(animate);
+    const start = () => {
+      if (!frameId) frameId = requestAnimationFrame(animate);
+    };
+    const stop = () => {
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
+    };
+    const sync = () => (inView && document.visibilityState === "visible" ? start() : stop());
+    const io = new IntersectionObserver((ents) => {
+      inView = ents.some((e) => e.isIntersecting);
+      sync();
+    });
+    document.addEventListener("visibilitychange", sync);
+    // Compile the shader off the main thread first (KHR_parallel_shader_compile via
+    // compileAsync), then start rendering; a synchronous first compile froze the page for ~1 s
+    let disposed = false;
+    const begin = () => {
+      if (disposed) return;
+      io.observe(currentMount);
+      start();
+    };
+    renderer.compileAsync(scene, camera).then(begin, begin);
 
     const handleResize = () => {
       camera.aspect = currentMount.clientWidth / currentMount.clientHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(fitPixelRatio());
       renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
     };
 
@@ -153,11 +181,14 @@ export function GenerativeArtScene() {
       material.uniforms.pointLightPos.value = pos;
     };
 
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
     return () => {
-      cancelAnimationFrame(frameId);
+      disposed = true;
+      stop();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       if (currentMount.contains(renderer.domElement)) {

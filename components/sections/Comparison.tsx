@@ -3,14 +3,19 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { fadeUp, slideLeft, slideRight, viewport } from "@/lib/motion";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useLive } from "@/lib/use-live";
 
 function BeamBorder({ color, speed = 3.5 }: { color: string; speed?: number }) {
+  // spins only while on screen and the tab is visible; rests at 0deg (its start) otherwise
+  const ref = useRef<HTMLDivElement>(null);
+  const live = useLive(ref);
   return (
     <motion.div
+      ref={ref}
       aria-hidden
-      animate={{ rotate: 360 }}
-      transition={{ duration: speed, repeat: Infinity, ease: "linear" }}
+      animate={{ rotate: live ? 360 : 0 }}
+      transition={live ? { duration: speed, repeat: Infinity, ease: "linear" } : { duration: 0 }}
       style={{
         position: "absolute",
         inset: 0,
