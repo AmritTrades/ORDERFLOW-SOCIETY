@@ -3,28 +3,12 @@
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
 import { isWebGLSupported } from "@/lib/webgl";
-import { onIntroSlideStart } from "@/lib/intro";
 
 export function GenerativeArtScene() {
   const mountRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<THREE.PointLight | null>(null);
 
-  // The globe starts when the intro begins sliding up (immediately if the intro is
-  // skipped; lib/intro also has a failsafe), never waiting for the intro to finish.
   useEffect(() => {
-    let cancelled = false;
-    let cleanup: (() => void) | undefined;
-    const stopWaiting = onIntroSlideStart(() => {
-      if (!cancelled) cleanup = setup();
-    });
-    return () => {
-      cancelled = true;
-      stopWaiting();
-      cleanup?.();
-    };
-  }, []);
-
-  function setup(): (() => void) | undefined {
     const currentMount = mountRef.current;
     if (!currentMount) return;
     if (!isWebGLSupported()) return;
@@ -44,12 +28,8 @@ export function GenerativeArtScene() {
     } catch {
       return;
     }
-    // Pixel ratio capped at 1.5, and the backing store at 3840 px wide so very wide
-    // monitors don't render a giant canvas every frame
-    const fitPixelRatio = () =>
-      Math.max(0.5, Math.min(window.devicePixelRatio || 1, 1.5, 3840 / Math.max(1, currentMount.clientWidth)));
-    renderer.setPixelRatio(fitPixelRatio());
     renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     currentMount.appendChild(renderer.domElement);
 
     const geometry = new THREE.IcosahedronGeometry(1.2, 4);
@@ -146,9 +126,7 @@ export function GenerativeArtScene() {
     lightRef.current = pointLight;
     scene.add(pointLight);
 
-    // Render loop runs only while the hero is on screen and the tab is visible
-    let frameId = 0;
-    let inView = true;
+    let frameId: number;
     const animate = (t: number) => {
       material.uniforms.time.value = t * 0.0003;
       mesh.rotation.y += 0.0005;
@@ -156,45 +134,11 @@ export function GenerativeArtScene() {
       renderer.render(scene, camera);
       frameId = requestAnimationFrame(animate);
     };
-    const start = () => {
-      if (!frameId) frameId = requestAnimationFrame(animate);
-    };
-    const stop = () => {
-      if (frameId) cancelAnimationFrame(frameId);
-      frameId = 0;
-    };
-    const sync = () => (inView && document.visibilityState === "visible" ? start() : stop());
-    const io = new IntersectionObserver((ents) => {
-      inView = ents.some((e) => e.isIntersecting);
-      sync();
-    });
-    document.addEventListener("visibilitychange", sync);
-    // Compile the shader off the main thread first (KHR_parallel_shader_compile via
-    // compileAsync), then start rendering; a synchronous first compile froze the page for ~1 s
-    let disposed = false;
-    let begun = false;
-    const begin = () => {
-      if (disposed || begun) return;
-      begun = true;
-      io.observe(currentMount);
-      start();
-      // fade the globe in over 0.4 s once its first frame is drawn
-      requestAnimationFrame(() => {
-        if (!disposed) currentMount.style.opacity = "1";
-      });
-    };
-    // never let a slow or stuck background compile keep the globe hidden
-    const compileTimeout = window.setTimeout(begin, 800);
-    try {
-      renderer.compileAsync(scene, camera).then(begin, begin);
-    } catch {
-      begin();
-    }
+    frameId = requestAnimationFrame(animate);
 
     const handleResize = () => {
       camera.aspect = currentMount.clientWidth / currentMount.clientHeight;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(fitPixelRatio());
       renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
     };
 
@@ -209,15 +153,11 @@ export function GenerativeArtScene() {
       material.uniforms.pointLightPos.value = pos;
     };
 
-    window.addEventListener("resize", handleResize, { passive: true });
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("mousemove", handleMouseMove);
 
     return () => {
-      disposed = true;
-      window.clearTimeout(compileTimeout);
-      stop();
-      io.disconnect();
-      document.removeEventListener("visibilitychange", sync);
+      cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       if (currentMount.contains(renderer.domElement)) {
@@ -225,13 +165,7 @@ export function GenerativeArtScene() {
       }
       renderer.dispose();
     };
-  }
+  }, []);
 
-  return (
-    <div
-      ref={mountRef}
-      className="absolute inset-0 w-full h-full z-0"
-      style={{ opacity: 0, transition: "opacity 0.4s ease" }}
-    />
-  );
+  return <div ref={mountRef} className="absolute inset-0 w-full h-full z-0" />;
 }

@@ -64,21 +64,13 @@ export const metadata: Metadata = {
   },
 };
 
-// Intro plays on every page load; only visitors who ask for reduced motion skip it
-const SPLASH_GATE = `(function(){var d=document.documentElement,m="play";try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)m="skip"}catch(e){}d.setAttribute("data-splash",m)})()`;
-
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`dark ${inter.variable} ${spaceGrotesk.variable} ${cormorant.variable} ${jetbrainsMono.variable}`}>
-      <head>
-        {/* Decide before the first paint whether the intro plays (every load)
-            or is skipped (reduced motion only), so it never flashes or waits for JS */}
-        <script dangerouslySetInnerHTML={{ __html: SPLASH_GATE }} />
-      </head>
+    <html lang="en" className={`dark ${inter.variable} ${spaceGrotesk.variable} ${cormorant.variable} ${jetbrainsMono.variable}`}>
       <body className="antialiased bg-black text-zinc-100 overflow-x-hidden">
         {children}
       </body>

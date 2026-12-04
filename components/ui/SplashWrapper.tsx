@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import SplashScreen from "./SplashScreen";
 
 /*
- * SplashWrapper: the page content is ALWAYS rendered (server-side too),
+ * SplashWrapper — the page content is ALWAYS rendered (server-side too),
  * so search engines and AI crawlers (ChatGPT, Perplexity, Google) can read it.
- * The splash is an overlay on top, shown once per browser session and skipped
- * for visitors who ask for reduced motion. That decision is made by the inline
- * script in app/layout.tsx before the first paint (html[data-splash]).
+ * The splash is an overlay on top, shown on every page load and skipped
+ * for visitors who ask for reduced motion.
  */
 export default function SplashWrapper({
   children,
@@ -19,12 +18,19 @@ export default function SplashWrapper({
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    if (document.documentElement.dataset.splash === "skip") setShowSplash(false);
+    // plays on every page load; only skipped for visitors who ask for reduced motion
+    try {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setShowSplash(false);
+    } catch {
+      /* matchMedia unavailable: just show the splash */
+    }
   }, []);
 
   return (
     <MotionConfig reducedMotion="user">
-      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+      <AnimatePresence>
+        {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+      </AnimatePresence>
       {children}
     </MotionConfig>
   );
